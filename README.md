@@ -1,4 +1,4 @@
-# Prácticas de métodos numéricos — Análisis y Cálculo 2026–27
+# Prácticas de métodos numéricos - Análisis y Cálculo 2026–27
 
 Group assignment: study two dynamical systems through computational experiments.
 The assignment is [`docs/10_practicas_metodos_numericos_2026-27.pdf`](docs/10_practicas_metodos_numericos_2026-27.pdf).
