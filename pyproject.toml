@@ -1,0 +1,19 @@
+[project]
+name = "metodos-numericos-analysis"
+version = "0.1.0"
+description = "Plots and analysis of the simulation CSV output"
+requires-python = ">=3.12"
+dependencies = ["matplotlib", "numpy", "pandas"]
+
+[dependency-groups]
+dev = ["ruff"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+include = ["analysis/**/*.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "NPY"]

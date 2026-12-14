@@ -1,0 +1,58 @@
+cmake_minimum_required(VERSION 3.25)
+project(metodos_numericos LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+endif()
+
+# Warnings and flags shared by every target. No -ffast-math: it breaks the
+# NaN/inf checks the assignment asks for.
+add_library(project_options INTERFACE)
+if(MSVC)
+  target_compile_options(project_options INTERFACE /W4 /permissive-)
+else()
+  target_compile_options(project_options INTERFACE -Wall -Wextra -Wpedantic -Wshadow -Wconversion)
+  # Bounds-checked std::vector::operator[] in Debug builds.
+  target_compile_definitions(project_options INTERFACE $<$<CONFIG:Debug>:_GLIBCXX_ASSERTIONS>)
+endif()
+if(MINGW)
+  # Self-contained .exe files that run without the MinGW DLLs on PATH.
+  target_link_options(project_options INTERFACE -static)
+endif()
+
+add_library(common INTERFACE)
+target_include_directories(common INTERFACE src)
+target_link_libraries(common INTERFACE project_options)
+
+add_library(diffusion_lib src/diffusion/diffusion.cpp)
+target_link_libraries(diffusion_lib PUBLIC common)
+add_executable(diffusion src/diffusion/main.cpp)
+target_link_libraries(diffusion PRIVATE diffusion_lib)
+
+add_library(agents_lib src/agents/agents.cpp)
+target_link_libraries(agents_lib PUBLIC common)
+add_executable(agents src/agents/main.cpp)
+target_link_libraries(agents PRIVATE agents_lib)
+
+include(CTest)
+if(BUILD_TESTING)
+  foreach(name common diffusion agents)
+    add_executable(test_${name} tests/test_${name}.cpp)
+    target_link_libraries(test_${name} PRIVATE common diffusion_lib agents_lib)
+    add_test(NAME ${name} COMMAND test_${name})
+  endforeach()
+endif()
+
+find_program(CLANG_FORMAT clang-format)
+if(CLANG_FORMAT)
+  file(GLOB_RECURSE FORMAT_SOURCES CONFIGURE_DEPENDS
+    ${PROJECT_SOURCE_DIR}/src/*.cpp ${PROJECT_SOURCE_DIR}/src/*.hpp
+    ${PROJECT_SOURCE_DIR}/tests/*.cpp ${PROJECT_SOURCE_DIR}/tests/*.hpp)
+  add_custom_target(format COMMAND ${CLANG_FORMAT} -i ${FORMAT_SOURCES})
+  add_custom_target(format-check COMMAND ${CLANG_FORMAT} --dry-run --Werror ${FORMAT_SOURCES})
+endif()

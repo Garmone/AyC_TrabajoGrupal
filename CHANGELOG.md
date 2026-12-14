@@ -1,0 +1,14 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Added
+
+- Project scaffold: CMake presets, GCC warnings, CTest tests, clang-format targets.
+- Shared helpers: portable seeded `Rng`, `CsvWriter`, `Stopwatch`.
+- Problem 1: reference parameters, initial condition, trapezoidal rule; `diffusion` writes the initial condition.
+- Problem 2: reference parameters and seeded initial state; `agents` writes the initial agents.
+- Python analysis environment (uv) with `analysis/plot_initial.py`.
