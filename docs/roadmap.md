@@ -30,7 +30,6 @@ Agreed, waiting to start. Milestones in order; within a milestone, items run in 
 
 - Report sections 1.3 and 2.3 (see Now).
 - Decide how experiments are run and the CSV layout per experiment, and record it as an ADR. Every parameter, the initial condition, the boundary type and the seed must be settable from the command line, because the defence asks for changes on the spot. (A + C propose)
-- Decide a seed scheme per experiment for Problem 2 (closes the open question in [PRD-0002](prd/0002-agents.md)). (C)
 - Agree a figure style: axis labels with units, parameters in title or caption, one helper in `analysis/`. (B)
 
 **M1 — Solvers and first results (by 21 Dec)**
@@ -42,7 +41,7 @@ Agreed, waiting to start. Milestones in order; within a milestone, items run in 
 
 **M2 — Contact matrices (22–28 Dec)**
 
-- A, B, D drawn from `common::Rng` in a documented order: symmetric A and B with zero diagonal, one draw per unordered pair. Y's synergy uses Dᵀ. Normalise by expected contacts. Tests: symmetry, zero diagonal, density ≈ p, same seed gives the same matrices, p = 1 equals global. (C)
+- A, B, D drawn from a separate matrix-seed `common::Rng` in the order of [ADR-0004](adr/0004-separate-agent-and-matrix-seeds.md): symmetric A and B with zero diagonal, one draw per unordered pair. Y's synergy uses Dᵀ. Normalise by expected contacts. Tests: symmetry, zero diagonal, density ≈ p, same seed gives the same matrices, p = 1 equals global. (C)
 
 **M3 — Experiments (22 Dec – 8 Jan).** Each one is a CSV, a script in `analysis/`, figures, then a results section in the report compared with the hypotheses already written. Interpretation is the heaviest final criterion (10 %): every discussion separates model behaviour from numerical artefacts and quotes numbers.
 

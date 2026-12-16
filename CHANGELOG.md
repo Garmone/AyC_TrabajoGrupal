@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Python analysis environment (uv) with `analysis/plot_initial.py`.
 - Roadmap with milestones M0–M5 dated to the graded checkpoints, and a proposed team distribution.
 - Grading rubric (`docs/rubric.md`) and the two Problem 2 references (`docs/references/`), summarised in PRD-0002.
+- ADR-0004: Problem 2 uses separate seeds for the agents and the contact matrices, with a fixed draw order for A, B and D.
 
 ### Changed
 

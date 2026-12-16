@@ -34,7 +34,7 @@ Executables end up in `build/release/`.
 uv run analysis/plot_initial.py             # reads data/, writes figures/
 ```
 
-Every run that uses random numbers prints its seed. Record it with the results: the same seed gives the same agents and contact matrices on any compiler (see [ADR-0003](docs/adr/0003-portable-random-numbers.md)).
+Every run that uses random numbers prints its seeds. Record them with the results: the same seed gives the same agents and contact matrices on any compiler (see [ADR-0003](docs/adr/0003-portable-random-numbers.md)). Problem 2 has two seeds, one for the agents and one for the contact matrices, so the matrices can change while the agents stay fixed (see [ADR-0004](docs/adr/0004-separate-agent-and-matrix-seeds.md)).
 
 ## Reproducing the report
 

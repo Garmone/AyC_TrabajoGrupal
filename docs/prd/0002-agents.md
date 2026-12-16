@@ -25,7 +25,8 @@ The team (writing the report) and the teacher (rerunning experiments, asking for
 
 - Reference config: n = m = 100, K = 10, s = 0.05, c = 0.02, r ~ U[0.1, 0.2], initial ~ U[0.5, 1.5], Δt = 0.05, T = 200. Already the `Params` defaults. Initial state done: `random_initial_state`.
 - Euler step: compute every derivative from the current x and y before updating anything.
-- Contact matrices: A (n×n) and B (m×m) symmetric with zero diagonal, one draw per unordered pair. D (n×m), all with probability p. Fixed for a run, drawn from `common::Rng` in a documented order.
+- Contact matrices: A (n×n) and B (m×m) symmetric with zero diagonal, one draw per unordered pair. D (n×m), all with probability p. Fixed for a run, drawn from their own `common::Rng` (the matrix seed) in the order set by [ADR-0004](../adr/0004-separate-agent-and-matrix-seeds.md).
+- Two seeds per run: the agent seed (rates and initial state) and the matrix seed. Both printed and written with the output.
 - Normalization by expected contacts: s/(p m), c/(p (n − 1)), and the same for Y.
 - Abort on non-finite values or productions > 10⁴, and log it. Never clamp negatives to zero silently.
 - Timing with `common::Stopwatch`, excluding matrix generation and file output.
@@ -55,4 +56,4 @@ Both use the Bastolla et al. mutualistic dynamics on a bipartite network (plants
 
 ## Open questions
 
-- Whether to reuse the same matrices across experiments 4 and 5 (seed scheme per experiment).
+- None. The seed scheme was settled in [ADR-0004](../adr/0004-separate-agent-and-matrix-seeds.md).
