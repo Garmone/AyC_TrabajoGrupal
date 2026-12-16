@@ -12,3 +12,7 @@ __pycache__/
 # Editors
 .vscode/
 .idea/
+
+# Report draft (Word) and Office lock files
+/Prácticas de Métodos Numéricos.docx
+~$*

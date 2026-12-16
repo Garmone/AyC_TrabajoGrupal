@@ -12,3 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Problem 1: reference parameters, initial condition, trapezoidal rule; `diffusion` writes the initial condition.
 - Problem 2: reference parameters and seeded initial state; `agents` writes the initial agents.
 - Python analysis environment (uv) with `analysis/plot_initial.py`.
+- Roadmap with milestones M0–M4 and a proposed team distribution.
+
+### Changed
+
+- Ignore the Word report draft and Office lock files.
