@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Roadmap with milestones M0–M5 dated to the graded checkpoints, and a proposed team distribution.
 - Grading rubric (`docs/rubric.md`) and the two Problem 2 references (`docs/references/`), summarised in PRD-0002.
 - ADR-0004: Problem 2 uses separate seeds for the agents and the contact matrices, with a fixed draw order for A, B and D.
+- ADR-0005 (proposed): one run per invocation with a flag per parameter, experiments as Python run lists, and the per-run CSV layout.
 
 ### Changed
 
