@@ -39,6 +39,20 @@ The team (writing the report) and the teacher (rerunning experiments, asking for
 - [ ] 5. n = m = 50, 100, 200 (+ larger), with and without normalization (T = 10, Δt refined until conclusions hold). Operations per step O(n²) vs measured time. Report hardware, compiler and flags. Discuss precomputing the totals in the global model (O(n)).
 - [ ] Predictions written before each experiment, compared with results in the report.
 
+## References
+
+Course bibliography in [`../references/`](../references/), both by the course's teacher and coauthors (CC BY 4.0):
+
+- Gracia-Lázaro, Hernández, Borge-Holthoefer, Moreno (2018). *The joint influence of competition and mutualism on the biodiversity of mutualistic ecosystems.* Sci. Rep. 8:9253. [PDF](../references/gracia-lazaro-2018-competition-mutualism.pdf)
+- Borge-Holthoefer, Baños, Gracia-Lázaro, Moreno (2017). *Emergence of consensus as a modular-to-nested transition in communication dynamics.* Sci. Rep. 7:41673. [PDF](../references/borge-holthoefer-2017-consensus-nested.pdf)
+
+Both use the Bastolla et al. mutualistic dynamics on a bipartite network (plants–pollinators, users–memes). Our model is a simplified version of it, which is useful for the discussion and for "what if" questions at the defence:
+
+- Their synergy (mutualism) saturates through a Holling term γ₀M/(1 + hγ₀M). Ours is linear in the mean of the other set.
+- Their competition between two agents is weighted by the partners they share (W_ij = Σ_k K_ik K_jk). Ours uses a random contact matrix A that is independent of D.
+- They count an agent as extinct below 10⁻⁹ and study how many survive. In our model a zero production gets derivative s·mean(Y) ≥ 0, so no agent goes extinct (P2.3).
+- Network structure (nested vs modular) changes survival in their results. That is the idea behind our P2.4, with random contacts instead of real networks.
+
 ## Open questions
 
 - Whether to reuse the same matrices across experiments 4 and 5 (seed scheme per experiment).

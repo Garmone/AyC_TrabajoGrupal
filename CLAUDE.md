@@ -2,7 +2,7 @@
 
 Group assignment for Análisis y Cálculo (USJ, 2026–27): a diffusion PDE and a two-population agent ODE system, studied through numerical experiments. The deliverables are reproducible code and a PDF report. Every team member must be able to explain all of the code at the defense, so keep it plain and readable rather than clever.
 
-The assignment (Spanish) is `docs/10_practicas_metodos_numericos_2026-27.pdf`. The PRDs in `docs/prd/` turn it into checklists.
+The assignment (Spanish) is `docs/10_practicas_metodos_numericos_2026-27.pdf`. The PRDs in `docs/prd/` turn it into checklists. The grading rubric is `docs/rubric.md`: the git history is graded too, so commit each milestone (new experiment, relevant change, bug fix) with a descriptive message.
 
 ## Project memory
 

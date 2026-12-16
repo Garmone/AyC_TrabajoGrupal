@@ -5,6 +5,8 @@ Where each kind of knowledge lives. Agents: read only what the task needs.
 | Question | Where |
 |---|---|
 | What exactly does the assignment ask for? | [`10_practicas_metodos_numericos_2026-27.pdf`](10_practicas_metodos_numericos_2026-27.pdf); checklists in [`prd/`](prd/) |
+| How is it graded, and when are the checkpoints? | [`rubric.md`](rubric.md); dates in [`roadmap.md`](roadmap.md) |
+| What background reading is there for Problem 2? | [`references/`](references/), summarised in [PRD-0002](prd/0002-agents.md#references) |
 | What does it do, and how do I run it? | [`../README.md`](../README.md) |
 | How do we build it (stack, conventions, commands)? | [`../CLAUDE.md`](../CLAUDE.md) |
 | Why was X chosen over Y? | [`adr/`](adr/): one file per decision |
