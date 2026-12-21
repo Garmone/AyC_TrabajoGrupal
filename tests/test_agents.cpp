@@ -1,8 +1,20 @@
+#include <algorithm>
+#include <cmath>
+#include <limits>
+#include <vector>
+
 #include "agents/agents.hpp"
 #include "check.hpp"
 #include "common/rng.hpp"
 
 namespace {
+
+agents::Params small_params() {
+    agents::Params p;
+    p.n = 7;
+    p.m = 5;
+    return p;
+}
 
 void initial_state_has_reference_shape_and_ranges() {
     const agents::Params p;
@@ -24,10 +36,186 @@ void same_seed_same_agents() {
     CHECK(s1.x == s2.x && s1.y == s2.y && s1.r_x == s2.r_x && s1.r_y == s2.r_y);
 }
 
+// Largest |x - z(t)| over every agent and sample, with z the exact logistic solution.
+double logistic_error(double dt) {
+    auto p = small_params();
+    p.s_x = p.s_y = p.c_x = p.c_y = 0.0;
+    p.dt = dt;
+    p.t_end = 50.0;
+    common::Rng rng(11);
+    auto s = agents::random_initial_state(p, rng);
+    const auto initial = s;
+    double error = 0.0;
+    const auto exact = [](double r, double k, double z0, double t) {
+        return k / (1.0 + (k / z0 - 1.0) * std::exp(-r * t));
+    };
+    agents::integrate(p, s, 1.0, [&](double t, const agents::State& now) {
+        for (std::size_t i = 0; i < p.n; ++i) {
+            const double z = exact(initial.r_x[i], p.k_x, initial.x[i], t);
+            error = std::max(error, std::abs(now.x[i] - z));
+        }
+    });
+    return error;
+}
+
+void euler_converges_to_logistic_with_order_one() {
+    const double coarse = logistic_error(0.05);
+    const double fine = logistic_error(0.025);
+    CHECK(coarse < 0.05);
+    CHECK(coarse / fine > 1.8 && coarse / fine < 2.2);
+}
+
+void zero_production_grows_by_synergy() {
+    const auto p = small_params();
+    common::Rng rng(3);
+    auto s = agents::random_initial_state(p, rng);
+    s.x[2] = 0.0;
+    std::vector<double> dx, dy;
+    agents::derivatives(p, s, dx, dy);
+    double mean_y = 0.0;
+    for (const double y : s.y) {
+        mean_y += y / static_cast<double>(p.m);
+    }
+    CHECK_NEAR(dx[2], p.s_x * mean_y, 1e-15);
+}
+
+// The global model written as in the assignment, summing over every other agent.
+void direct_derivatives(const agents::Params& p, const agents::State& s, std::vector<double>& dx,
+                        std::vector<double>& dy) {
+    const double n = static_cast<double>(p.n), m = static_cast<double>(p.m);
+    dx.assign(p.n, 0.0);
+    dy.assign(p.m, 0.0);
+    for (std::size_t i = 0; i < p.n; ++i) {
+        double synergy = 0.0, competition = 0.0;
+        for (std::size_t j = 0; j < p.m; ++j) {
+            synergy += s.y[j];
+        }
+        for (std::size_t u = 0; u < p.n; ++u) {
+            competition += u != i ? s.x[u] : 0.0;
+        }
+        dx[i] = s.r_x[i] * s.x[i] * (1 - s.x[i] / p.k_x) + p.s_x / m * synergy -
+                p.c_x * s.x[i] / (n - 1) * competition;
+    }
+    for (std::size_t j = 0; j < p.m; ++j) {
+        double synergy = 0.0, competition = 0.0;
+        for (std::size_t i = 0; i < p.n; ++i) {
+            synergy += s.x[i];
+        }
+        for (std::size_t v = 0; v < p.m; ++v) {
+            competition += v != j ? s.y[v] : 0.0;
+        }
+        dy[j] = s.r_y[j] * s.y[j] * (1 - s.y[j] / p.k_y) + p.s_y / n * synergy -
+                p.c_y * s.y[j] / (m - 1) * competition;
+    }
+}
+
+void totals_match_direct_sums() {
+    auto p = small_params();
+    p.s_x = 0.3;
+    p.s_y = 0.1;
+    p.c_x = 0.2;
+    p.c_y = 0.4;
+    common::Rng rng(5);
+    const auto s = agents::random_initial_state(p, rng);
+    std::vector<double> dx, dy, direct_dx, direct_dy;
+    agents::derivatives(p, s, dx, dy);
+    direct_derivatives(p, s, direct_dx, direct_dy);
+    for (std::size_t i = 0; i < p.n; ++i) {
+        CHECK_NEAR(dx[i], direct_dx[i], 1e-12);
+    }
+    for (std::size_t j = 0; j < p.m; ++j) {
+        CHECK_NEAR(dy[j], direct_dy[j], 1e-12);
+    }
+}
+
+// With X and Y identical, an update in place (Y computed from the new X) would make
+// them drift apart. Computing every derivative first keeps them exactly equal.
+void step_uses_only_the_previous_state() {
+    agents::Params p;
+    p.n = p.m = 6;
+    p.t_end = 20.0;
+    common::Rng rng(9);
+    auto s = agents::random_initial_state(p, rng);
+    s.r_y = s.r_x;
+    s.y = s.x;
+    const auto result = agents::integrate(p, s, 0.0, nullptr);
+    CHECK(!result.aborted && result.steps == 400);
+    CHECK(s.x == s.y);
+}
+
+// With K this large the logistic term no longer caps growth, and synergy feeds both
+// sets until they pass abort_above.
+void large_synergy_aborts() {
+    auto p = small_params();
+    p.k_x = p.k_y = 1e9;
+    p.s_x = p.s_y = 1.0;
+    p.c_x = p.c_y = 0.0;
+    common::Rng rng(1);
+    auto s = agents::random_initial_state(p, rng);
+    const auto result = agents::integrate(p, s, 0.0, nullptr);
+    CHECK(result.aborted && result.reason == "too_large");
+    CHECK(result.t_final > 0.0 && result.t_final < p.t_end);
+}
+
+void non_finite_value_aborts() {
+    const auto p = small_params();
+    common::Rng rng(1);
+    auto s = agents::random_initial_state(p, rng);
+    s.y[1] = std::numeric_limits<double>::quiet_NaN();
+    const auto result = agents::integrate(p, s, 0.0, nullptr);
+    CHECK(result.aborted && result.reason == "non_finite" && result.steps == 0);
+}
+
+// One large step with strong competition overshoots below zero. The negatives must be
+// reported and left as they are.
+void negatives_are_reported_not_clamped() {
+    auto p = small_params();
+    p.s_x = p.s_y = 0.0;
+    p.c_x = p.c_y = 5.0;
+    p.dt = 1.0;
+    p.t_end = 1.0;
+    common::Rng rng(2);
+    auto s = agents::random_initial_state(p, rng);
+    const auto result = agents::integrate(p, s, 0.0, nullptr);
+    CHECK(!result.aborted);
+    CHECK(result.first_negative_t == 1.0 && result.min_production < 0.0);
+    CHECK(*std::min_element(s.x.begin(), s.x.end()) == result.min_production ||
+          *std::min_element(s.y.begin(), s.y.end()) == result.min_production);
+}
+
+void samples_land_on_requested_times() {
+    auto p = small_params();
+    p.dt = 0.1;
+    p.t_end = 2.0;
+    common::Rng rng(4);
+    auto s = agents::random_initial_state(p, rng);
+    std::vector<double> times;
+    agents::integrate(p, s, 0.5, [&](double t, const agents::State&) { times.push_back(t); });
+    CHECK(times.size() == 5);
+    for (std::size_t k = 0; k < times.size(); ++k) {
+        CHECK_NEAR(times[k], 0.5 * static_cast<double>(k), 1e-12);
+    }
+}
+
+void set_stats_of_known_values() {
+    const auto stats = agents::set_stats({-1.0, 1.0, 3.0, 5.0});
+    CHECK(stats.mean == 2.0 && stats.min == -1.0 && stats.max == 5.0 && stats.negatives == 1);
+    CHECK_NEAR(stats.sd, std::sqrt(5.0), 1e-15);
+}
+
 }  // namespace
 
 int main() {
     initial_state_has_reference_shape_and_ranges();
     same_seed_same_agents();
+    euler_converges_to_logistic_with_order_one();
+    zero_production_grows_by_synergy();
+    totals_match_direct_sums();
+    step_uses_only_the_previous_state();
+    large_synergy_aborts();
+    non_finite_value_aborts();
+    negatives_are_reported_not_clamped();
+    samples_land_on_requested_times();
+    set_stats_of_known_values();
     return check_result();
 }
