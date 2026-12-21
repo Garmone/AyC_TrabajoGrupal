@@ -38,6 +38,10 @@ add_library(agents_lib src/agents/agents.cpp)
 target_link_libraries(agents_lib PUBLIC common)
 add_executable(agents src/agents/main.cpp)
 target_link_libraries(agents PRIVATE agents_lib)
+# Written to summary.csv, so timings (P2.5) record the build they come from.
+string(TOUPPER "${CMAKE_BUILD_TYPE}" build_type_upper)
+target_compile_definitions(agents PRIVATE
+  BUILD_INFO="${CMAKE_BUILD_TYPE} ${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_${build_type_upper}}")
 
 include(CTest)
 if(BUILD_TESTING)

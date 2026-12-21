@@ -1,30 +1,202 @@
+#include <algorithm>
+#include <charconv>
 #include <cstdint>
+#include <exception>
 #include <filesystem>
 #include <iostream>
+#include <optional>
+#include <sstream>
+#include <stdexcept>
 #include <string>
+#include <vector>
 
 #include "agents/agents.hpp"
+#include "common/args.hpp"
 #include "common/csv.hpp"
 #include "common/rng.hpp"
 
-// Writes the reference initial state for a seed. The Euler integrator, contact
-// matrices and the experiments of section 2.4 are still to be implemented.
-int main(int argc, char** argv) {
-    const std::uint64_t seed = argc > 1 ? std::stoull(argv[1]) : 2026;
-    const std::filesystem::path out_dir = argc > 2 ? argv[2] : "data/agents";
-    const agents::Params p;
+// One run of Problem 2 per invocation (ADR-0005). Every parameter is a flag; the run
+// folder gets params.csv, initial.csv, series.csv, trajectories.csv, final.csv and
+// summary.csv. Run with --help for the list of flags.
 
-    common::Rng rng(seed);
-    const auto s = agents::random_initial_state(p, rng);
+#ifndef BUILD_INFO
+#define BUILD_INFO "unknown build"
+#endif
 
-    common::CsvWriter csv(out_dir / "initial.csv", {"set", "agent", "r", "production"});
-    for (std::size_t i = 0; i < p.n; ++i) {
+namespace {
+
+namespace fs = std::filesystem;
+
+std::string compiler_info() {
+#if defined(__clang__)
+    std::string info = "clang " __VERSION__ " " BUILD_INFO;
+#elif defined(__GNUC__)
+    std::string info = "gcc " __VERSION__ " " BUILD_INFO;
+#else
+    std::string info = "unknown compiler " BUILD_INFO;
+#endif
+    std::replace(info.begin(), info.end(), ',', ';');  // keep summary.csv two columns wide
+    return info;
+}
+
+agents::Interaction parse_interaction(const std::string& text) {
+    if (text == "global") {
+        return agents::Interaction::global;
+    }
+    if (text == "contacts") {
+        return agents::Interaction::contacts;
+    }
+    throw std::invalid_argument("--interaction must be global or contacts, got '" + text + "'");
+}
+
+// "all", or a comma-separated list of agent indices tracked in both sets.
+std::vector<std::size_t> parse_track(const std::string& text, std::size_t count) {
+    std::vector<std::size_t> indices;
+    if (text == "all") {
+        for (std::size_t i = 0; i < count; ++i) {
+            indices.push_back(i);
+        }
+        return indices;
+    }
+    std::stringstream in(text);
+    std::string item;
+    while (std::getline(in, item, ',')) {
+        std::size_t index = 0;
+        const char* end = item.data() + item.size();
+        const auto [ptr, ec] = std::from_chars(item.data(), end, index);
+        if (ec != std::errc{} || ptr != end || item.empty()) {
+            throw std::invalid_argument("--track: invalid agent index '" + item + "'");
+        }
+        if (index < count) {
+            indices.push_back(index);
+        }
+    }
+    return indices;
+}
+
+void write_state(const fs::path& path, const agents::State& s) {
+    common::CsvWriter csv(path, {"set", "agent", "r", "production"});
+    for (std::size_t i = 0; i < s.x.size(); ++i) {
         csv.row("X", i, s.r_x[i], s.x[i]);
     }
-    for (std::size_t j = 0; j < p.m; ++j) {
+    for (std::size_t j = 0; j < s.y.size(); ++j) {
         csv.row("Y", j, s.r_y[j], s.y[j]);
     }
+}
 
-    std::cout << "seed=" << rng.seed() << " n=" << p.n << " m=" << p.m << "\nwrote "
-              << (out_dir / "initial.csv").string() << '\n';
+int run(int argc, char** argv) {
+    common::Args args(argc, argv);
+    agents::Params p;
+    std::uint64_t seed = 2026;
+    std::uint64_t matrix_seed = 1;
+    std::string interaction = "global";
+    std::string out = "data/agents";
+    double series_every = 1.0;
+    std::string track = "0,1,2,3,4";
+
+    args.read("n", p.n, "agents in X");
+    args.read("m", p.m, "agents in Y");
+    args.read("k_x", p.k_x, "K, equilibrium production of X without interactions");
+    args.read("k_y", p.k_y, "K', the same for Y");
+    args.read("s_x", p.s_x, "s, synergy received by X from Y");
+    args.read("s_y", p.s_y, "s', synergy received by Y from X");
+    args.read("c_x", p.c_x, "c, competition within X");
+    args.read("c_y", p.c_y, "c', competition within Y");
+    args.read("p", p.p, "contact probability (interaction contacts)");
+    args.read("r_min", p.r_min, "growth rates are uniform in [r_min, r_max)");
+    args.read("r_max", p.r_max, "see r_min");
+    args.read("init_min", p.init_min, "initial productions are uniform in [init_min, init_max)");
+    args.read("init_max", p.init_max, "see init_min");
+    args.read("dt", p.dt, "Euler time step");
+    args.read("t_end", p.t_end, "final time T");
+    args.read("abort_above", p.abort_above, "stop when |production| exceeds this");
+    args.read("interaction", interaction, "global or contacts (contacts: not implemented yet)");
+    args.read("seed", seed, "agent seed: growth rates and initial productions (ADR-0004)");
+    args.read("matrix_seed", matrix_seed, "contact matrix seed, unused with global (ADR-0004)");
+    args.read("series_every", series_every,
+              "time between rows of series.csv and trajectories.csv; 0 writes neither");
+    args.read("track", track, "agents written to trajectories.csv: all, or e.g. 0,1,2");
+    args.read("out", out, "run folder");
+
+    if (args.help_requested()) {
+        std::cout << "Usage: agents [--name value]...\n\n";
+        args.print_help(std::cout);
+        return 0;
+    }
+    args.finish();
+    p.interaction = parse_interaction(interaction);
+    agents::validate(p);
+    const auto track_x = parse_track(track, p.n);
+    const auto track_y = parse_track(track, p.m);
+    const fs::path dir = out;
+
+    {
+        common::CsvWriter params(dir / "params.csv", {"key", "value"});
+        for (const auto& [name, value] : args.values()) {
+            const bool unused =
+                name == "matrix_seed" && p.interaction == agents::Interaction::global;
+            // Quoted when it holds commas (--track 0,1,2), as CSV readers expect.
+            const bool quote = value.find(',') != std::string::npos;
+            params.row(name, unused ? "unused" : quote ? '"' + value + '"' : value);
+        }
+    }
+
+    common::Rng agent_rng(seed);
+    auto state = agents::random_initial_state(p, agent_rng);
+    write_state(dir / "initial.csv", state);
+
+    std::optional<common::CsvWriter> series, trajectories;
+    if (series_every > 0.0) {
+        series.emplace(dir / "series.csv", std::vector<std::string>{"t", "set", "mean", "sd", "min",
+                                                                    "max", "negatives"});
+        trajectories.emplace(dir / "trajectories.csv",
+                             std::vector<std::string>{"t", "set", "agent", "production"});
+    }
+    const auto sample = [&](double t, const agents::State& s) {
+        const auto x = agents::set_stats(s.x);
+        const auto y = agents::set_stats(s.y);
+        series->row(t, "X", x.mean, x.sd, x.min, x.max, x.negatives);
+        series->row(t, "Y", y.mean, y.sd, y.min, y.max, y.negatives);
+        for (const auto i : track_x) {
+            trajectories->row(t, "X", i, s.x[i]);
+        }
+        for (const auto j : track_y) {
+            trajectories->row(t, "Y", j, s.y[j]);
+        }
+    };
+
+    const auto result = agents::integrate(p, state, series_every, sample);
+    write_state(dir / "final.csv", state);
+
+    {
+        common::CsvWriter summary(dir / "summary.csv", {"key", "value"});
+        summary.row("status", result.aborted ? "aborted" : "ok");
+        summary.row("reason", result.aborted ? result.reason : "none");
+        summary.row("steps", result.steps);
+        summary.row("t_final", result.t_final);
+        summary.row("wall_seconds", result.wall_seconds);
+        summary.row("compiler", compiler_info());
+        summary.row("first_negative_t", result.first_negative_t);
+        summary.row("min_production", result.min_production);
+    }
+
+    std::cout << "seed=" << seed << " matrix_seed="
+              << (p.interaction == agents::Interaction::global ? "unused"
+                                                               : std::to_string(matrix_seed))
+              << " n=" << p.n << " m=" << p.m << " dt=" << p.dt << '\n'
+              << (result.aborted ? "aborted (" + result.reason + ")" : std::string("ok"))
+              << " at t=" << result.t_final << " after " << result.steps << " steps\n"
+              << "wrote " << dir.string() << '\n';
+    return 0;
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+    try {
+        return run(argc, argv);
+    } catch (const std::exception& e) {
+        std::cerr << "error: " << e.what() << '\n';
+        return 1;
+    }
 }
