@@ -42,6 +42,7 @@ Problem 2 (`agents`):
 | `trajectories.csv` | `t,set,agent,production` | For the agents in `--track` (default: 0–4 of each set), every `--series_every` |
 | `initial.csv` | `set,agent,r,production` | Before the run: rates and initial productions, which the exact logistic solution in P2.1 needs |
 | `final.csv` | `set,agent,r,production` | At the end, the same layout as `initial.csv` |
+| `degrees.csv` | `set,agent,same_set,other_set` | With `--interaction contacts` only: each agent's number of contacts within its set (row of A or B) and with the other set (row or column of D), to relate heterogeneity to the contact structure (P2.4) |
 
 Extra flags: `--interaction global|contacts`, `--competition multiplicative|additive`, `--normalise true|false`, `--initial_file` (a CSV in the `final.csv` layout). Summary adds `first_negative_t`, `min_production`.
 

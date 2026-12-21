@@ -16,8 +16,8 @@
 #include "common/rng.hpp"
 
 // One run of Problem 2 per invocation (ADR-0005). Every parameter is a flag; the run
-// folder gets params.csv, initial.csv, series.csv, trajectories.csv, final.csv and
-// summary.csv. Run with --help for the list of flags.
+// folder gets params.csv, initial.csv, series.csv, trajectories.csv, final.csv,
+// summary.csv and, with contacts, degrees.csv. Run with --help for the list of flags.
 
 #ifndef BUILD_INFO
 #define BUILD_INFO "unknown build"
@@ -74,6 +74,33 @@ std::vector<std::size_t> parse_track(const std::string& text, std::size_t count)
     return indices;
 }
 
+// Number of contacts of every agent: within its own set (row sums of A or B) and with
+// the other set (row sums of D for X, column sums for Y).
+void write_degrees(const fs::path& path, const agents::Params& p, const agents::Contacts& c) {
+    std::vector<std::size_t> same_x(p.n, 0), other_x(p.n, 0), same_y(p.m, 0), other_y(p.m, 0);
+    for (std::size_t i = 0; i < p.n; ++i) {
+        for (std::size_t u = 0; u < p.n; ++u) {
+            same_x[i] += c.a[i * p.n + u];
+        }
+        for (std::size_t j = 0; j < p.m; ++j) {
+            other_x[i] += c.d[i * p.m + j];
+            other_y[j] += c.d[i * p.m + j];
+        }
+    }
+    for (std::size_t j = 0; j < p.m; ++j) {
+        for (std::size_t v = 0; v < p.m; ++v) {
+            same_y[j] += c.b[j * p.m + v];
+        }
+    }
+    common::CsvWriter csv(path, {"set", "agent", "same_set", "other_set"});
+    for (std::size_t i = 0; i < p.n; ++i) {
+        csv.row("X", i, same_x[i], other_x[i]);
+    }
+    for (std::size_t j = 0; j < p.m; ++j) {
+        csv.row("Y", j, same_y[j], other_y[j]);
+    }
+}
+
 void write_state(const fs::path& path, const agents::State& s) {
     common::CsvWriter csv(path, {"set", "agent", "r", "production"});
     for (std::size_t i = 0; i < s.x.size(); ++i) {
@@ -110,7 +137,9 @@ int run(int argc, char** argv) {
     args.read("dt", p.dt, "Euler time step");
     args.read("t_end", p.t_end, "final time T");
     args.read("abort_above", p.abort_above, "stop when |production| exceeds this");
-    args.read("interaction", interaction, "global or contacts (contacts: not implemented yet)");
+    args.read("interaction", interaction, "global or contacts (random contact matrices)");
+    args.read("normalise", p.normalise,
+              "divide interaction terms by the expected number of contacts (false for P2.5)");
     args.read("seed", seed, "agent seed: growth rates and initial productions (ADR-0004)");
     args.read("matrix_seed", matrix_seed, "contact matrix seed, unused with global (ADR-0004)");
     args.read("series_every", series_every,
@@ -133,8 +162,8 @@ int run(int argc, char** argv) {
     {
         common::CsvWriter params(dir / "params.csv", {"key", "value"});
         for (const auto& [name, value] : args.values()) {
-            const bool unused =
-                name == "matrix_seed" && p.interaction == agents::Interaction::global;
+            const bool unused = (name == "matrix_seed" || name == "p") &&
+                                p.interaction == agents::Interaction::global;
             // Quoted when it holds commas (--track 0,1,2), as CSV readers expect.
             const bool quote = value.find(',') != std::string::npos;
             params.row(name, unused ? "unused" : quote ? '"' + value + '"' : value);
@@ -144,6 +173,14 @@ int run(int argc, char** argv) {
     common::Rng agent_rng(seed);
     auto state = agents::random_initial_state(p, agent_rng);
     write_state(dir / "initial.csv", state);
+
+    // Drawn before integrate, so wall_seconds never includes it (P2.5).
+    agents::Contacts contacts;
+    if (p.interaction == agents::Interaction::contacts) {
+        common::Rng matrix_rng(matrix_seed);
+        contacts = agents::draw_contacts(p, matrix_rng);
+        write_degrees(dir / "degrees.csv", p, contacts);
+    }
 
     std::optional<common::CsvWriter> series, trajectories;
     if (series_every > 0.0) {
@@ -165,7 +202,7 @@ int run(int argc, char** argv) {
         }
     };
 
-    const auto result = agents::integrate(p, state, series_every, sample);
+    const auto result = agents::integrate(p, contacts, state, series_every, sample);
     write_state(dir / "final.csv", state);
 
     {
