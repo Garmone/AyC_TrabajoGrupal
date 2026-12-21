@@ -40,7 +40,8 @@ Problem 2 (`agents`):
 |---|---|---|
 | `series.csv` | `t,set,mean,sd,min,max,negatives` | Every `--series_every` time units, one row per set |
 | `trajectories.csv` | `t,set,agent,production` | For the agents in `--track` (default: 0–4 of each set), every `--series_every` |
-| `final.csv` | `set,agent,r,production` | At the end, the same layout as the initial state |
+| `initial.csv` | `set,agent,r,production` | Before the run: rates and initial productions, which the exact logistic solution in P2.1 needs |
+| `final.csv` | `set,agent,r,production` | At the end, the same layout as `initial.csv` |
 
 Extra flags: `--interaction global|contacts`, `--competition multiplicative|additive`, `--normalise true|false`, `--initial_file` (a CSV in the `final.csv` layout). Summary adds `first_negative_t`, `min_production`.
 
