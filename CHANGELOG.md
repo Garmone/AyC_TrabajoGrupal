@@ -21,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `analysis/run_experiments.py` (experiments as run lists) with P2.1, and `analysis/plot_p2_1.py` with its two figures.
 - Problem 2: contact matrices A, B and D drawn from the matrix seed in the order of ADR-0004, and the contact model with direct dense sums (`--interaction contacts`). `--normalise false` for P2.5. Contact runs also write `degrees.csv`. Tests include p = 1 reproducing the global model to 1e-12.
 - P2.4 run list and `analysis/plot_p2_4.py`: mean and sd over time per run, and final production against r and the contact counts, with R² of linear fits.
+- P2.5 run lists (`P2.5` for the dynamics, `P2.5-cost` for timings with a warm-up run) and `analysis/plot_p2_5.py`: dynamics against n with and without normalisation, Δt check, and time per step against the O(n²) and O(n) estimates. `run_experiments.py` records the machine in `machine.csv`.
 
 ### Changed
 

@@ -11,7 +11,12 @@ Being built, at most one or two items. Each with its next step and any blocker: 
 
 - **Checkpoint 2, today (21 Dec, in class, 15 %).** Problem 2 global model done on branch `p2-euler`: Euler integrator with tests, `agents` on ADR-0005, P2.1 run and plotted (error ratio 2.000 between Δt = 0.05 and 0.025; with interactions both Δt reach the same steady state, max difference 4.7·10⁻³ during the transient). Next step: push `p2-euler`, open the PR for A to review; D writes the P2.1 results against the hypotheses. Problem 1 solver status: see A. (C)
 - **ADR-0005, Proposed, adopted by `agents`.** Next step: the team accepts it, then `diffusion` moves to it (A). (A + C)
-- **M2 contact matrices, branch `p2-contacts` (stacked on `p2-euler`).** Matrices, contact model, `--normalise`, tests, P2.4 runs and figures done. Results: p = 1 equals global to 5·10⁻¹⁶ relative; p = 0.3 raises the final mean slightly (+0.1 to +0.16) and roughly doubles the sd (0.51 → 0.92–1.09). In the global model r explains 99 % of the final spread; with p = 0.3 only 23 %, contact counts 70 %, both together 97 %. Competition contacts matter most (correlation −0.76; synergy contacts +0.39). Next step: push and open the PR once #1 is merged, then D or C writes P2.4 in the report against the hypothesis. (C)
+- **M2 contact matrices: PR #2 (stacked on #1).** Done; waiting for review. P2.4 results are in the commit messages and the PR. (C)
+- **P2.5, branch `p2-size` (stacked on `p2-contacts`).** Runs and figures done. Results:
+  - With normalisation, the final mean barely changes with n (6.04 at n = 50, 5.69 at n = 800) but the sd falls from 1.31 to 0.60, towards the global model's 0.51: fewer agents mean more relative spread in contact counts.
+  - Without normalisation (T = 10), interactions grow with n: the mean tends to s/c = 2.5 and the sd falls from 1.70 to 0.14. Δt = 0.05 is unstable at n = 1600 (aborted at t = 0.6) and fine at 0.025: a numerical, not a model, effect. For n ≤ 200, changes between Δt are below 6·10⁻³ and shrink linearly with Δt.
+  - Cost per step: exponent 2.05 for the dense contact model (estimate 4n² multiply-adds, about 0.7·10⁹ per second throughout), 1.03 for the global model with totals; at n = 3200, 59 ms vs 32 µs per step. Machine: i5-1035G1, 8 logical cores, 7.7 GB, Windows 11, gcc 16.2.0 -O3.
+  - Next step: push and open the PR after #1 and #2, then D writes P2.5 in the report against the hypothesis. (C, D)
 
 ## Dates
 

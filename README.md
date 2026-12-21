@@ -34,6 +34,7 @@ Executables end up in `build/release/`.
 ./build/release/agents --dt 0.025 --s_x 0 --out data/try  # one run, any parameter changed
 uv run analysis/run_experiments.py P2.1                   # rerun an experiment into data/P2.1/
 uv run analysis/plot_p2_1.py                              # reads data/, writes figures/
+uv run analysis/run_experiments.py P2.5-cost              # timings: close other programs first
 uv run analysis/plot_initial.py
 ```
 
