@@ -16,7 +16,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Grading rubric (`docs/rubric.md`) and the two Problem 2 references (`docs/references/`), summarised in PRD-0002.
 - ADR-0004: Problem 2 uses separate seeds for the agents and the contact matrices, with a fixed draw order for A, B and D.
 - ADR-0005 (proposed): one run per invocation with a flag per parameter, experiments as Python run lists, and the per-run CSV layout.
+- `common::Args`: `--name value` flag parser that rejects unknown or malformed flags and lists the values used.
+- Problem 2: explicit Euler for the global model, O(n + m) per step through the set totals. Stops on non-finite values or |production| > 10⁴, records negatives without clamping. Tests against the exact logistic solution (first order in Δt), the derivative at zero, direct sums and in-place updates.
+- `analysis/run_experiments.py` (experiments as run lists) with P2.1, and `analysis/plot_p2_1.py` with its two figures.
 
 ### Changed
 
 - Ignore the Word report draft and Office lock files.
+- `agents` takes flags and writes a run folder (ADR-0005) instead of positional arguments and a single `initial.csv`.

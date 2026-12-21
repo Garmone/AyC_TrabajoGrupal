@@ -29,10 +29,15 @@ Executables end up in `build/release/`.
 ## Run
 
 ```bash
-./build/release/diffusion [out_dir]         # default out_dir: data/diffusion
-./build/release/agents [seed] [out_dir]     # default seed: 2026, out_dir: data/agents
-uv run analysis/plot_initial.py             # reads data/, writes figures/
+./build/release/diffusion [out_dir]                       # default out_dir: data/diffusion
+./build/release/agents --help                             # every flag with its default
+./build/release/agents --dt 0.025 --s_x 0 --out data/try  # one run, any parameter changed
+uv run analysis/run_experiments.py P2.1                   # rerun an experiment into data/P2.1/
+uv run analysis/plot_p2_1.py                              # reads data/, writes figures/
+uv run analysis/plot_initial.py
 ```
+
+`agents` does one run per invocation and writes a run folder: `params.csv` (every parameter and seed used), `initial.csv`, `series.csv`, `trajectories.csv`, `final.csv` and `summary.csv` (status, steps, timing, compiler). A run that blows up stops with `status=aborted` in `summary.csv`. See [ADR-0005](docs/adr/0005-one-run-per-invocation.md). The contact-matrix model (`--interaction contacts`) is not implemented yet.
 
 Every run that uses random numbers prints its seeds. Record them with the results: the same seed gives the same agents and contact matrices on any compiler (see [ADR-0003](docs/adr/0003-portable-random-numbers.md)). Problem 2 has two seeds, one for the agents and one for the contact matrices, so the matrices can change while the agents stay fixed (see [ADR-0004](docs/adr/0004-separate-agent-and-matrix-seeds.md)).
 

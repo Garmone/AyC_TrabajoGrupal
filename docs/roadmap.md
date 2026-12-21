@@ -3,14 +3,14 @@
 What comes next, in order. One line per item; link a PRD once one exists.
 When an item ships, delete it here and add it to `CHANGELOG.md`.
 
-Last reviewed: 2026-12-16
+Last reviewed: 2026-12-21
 
 ## Now
 
 Being built, at most one or two items. Each with its next step and any blocker: this is the handoff between sessions.
 
-- **Checkpoint 1, today (16 Dec, in class, 15 %).** The report draft has the models (1.1, 2.1) and hypotheses (1.2, 2.2). Sections 1.3 and 2.3 (preliminary algorithm and experiment design, 5 %) are still empty. Next step: write them from the PRDs and fix the wording in 1.1 and 1.2. (B: 1.3, D: 2.3)
-- **How experiments are run: [ADR-0005](adr/0005-one-run-per-invocation.md), Proposed.** One run per invocation with a flag for every parameter, experiments as run lists in `analysis/run_experiments.py`, one folder per run with `params.csv` and `summary.csv`. Next step: the team reviews it and marks it Accepted, then both `main.cpp` files move to it before the M1 solvers. (A + C)
+- **Checkpoint 2, today (21 Dec, in class, 15 %).** Problem 2 global model done on branch `p2-euler`: Euler integrator with tests, `agents` on ADR-0005, P2.1 run and plotted (error ratio 2.000 between Δt = 0.05 and 0.025; with interactions both Δt reach the same steady state, max difference 4.7·10⁻³ during the transient). Next step: push `p2-euler`, open the PR for A to review; D writes the P2.1 results against the hypotheses. Problem 1 solver status: see A. (C)
+- **ADR-0005, Proposed, adopted by `agents`.** Next step: the team accepts it, then `diffusion` moves to it (A). After the checkpoint: M2 contact matrices on a new branch `p2-contacts`. (A + C)
 
 ## Dates
 
