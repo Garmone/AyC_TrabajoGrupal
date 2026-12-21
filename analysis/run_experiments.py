@@ -32,9 +32,27 @@ def p2_1() -> list[Run]:
     return runs
 
 
+MATRIX_SEEDS = (1, 2, 3)  # independent contact matrices for the same agents (ADR-0004)
+
+
+def p2_4() -> list[Run]:
+    """Global model vs contact matrices with p = 0.3 (three independent matrices) and
+    p = 1, which must reproduce the global model up to rounding. Same agents in every run."""
+    common = {"seed": SEED, "series_every": 1, "track": "all"}
+    contacts = {**common, "interaction": "contacts"}
+    runs: list[Run] = [("global", common)]
+    for matrix_seed in MATRIX_SEEDS:
+        runs.append(
+            (f"p0.3_matrix{matrix_seed}", {**contacts, "p": 0.3, "matrix_seed": matrix_seed})
+        )
+    runs.append(("p1", {**contacts, "p": 1, "matrix_seed": MATRIX_SEEDS[0]}))
+    return runs
+
+
 # Experiment name -> (executable, runs).
 EXPERIMENTS: dict[str, tuple[str, list[Run]]] = {
     "P2.1": ("agents", p2_1()),
+    "P2.4": ("agents", p2_4()),
 }
 
 
