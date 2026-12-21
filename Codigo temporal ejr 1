@@ -1,0 +1,264 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Parámetros iniciales
+L = 120          # Longitud del canal
+alpha = 1        # Coeficiente de difusión
+dx = 0.5         # Distancia entre puntos
+lam = 0.4        # Parámetro de estabilidad
+
+# Calculamos el paso temporal
+dt = (lam * dx**2) / alpha
+
+# Calculamos el número de intervalos
+N = int(L / dx)
+
+# Creamos los puntos del canal
+x = np.linspace(0, L, N + 1)
+
+# Mostramos los resultados
+print("Número de intervalos:", N)
+print("Número de nodos:", N + 1)
+print("Paso temporal:", dt)
+
+
+# Creamos un array de ceros
+u = np.zeros(N + 1)
+
+# Colocamos la señal en el centro del canal
+u[np.abs(x - L/2) <= 1] = 100
+
+# Representamos la señal inicial
+plt.figure(figsize=(10, 5))
+
+plt.plot(x, u, color="blue")
+
+plt.title("Señal inicial")
+plt.xlabel("Posición")
+plt.ylabel("Densidad de señal")
+plt.grid()
+
+plt.show()
+
+# Función que calcula la difusión de la señal
+def difusion(u, lam, aislado=True):
+
+    # Copiamos la señal anterior
+    nueva = u.copy()
+
+    # Aplicamos la fórmula de diferencias finitas
+    nueva[1:-1] = u[1:-1] + lam * (
+        u[2:] - 2 * u[1:-1] + u[:-2]
+    )
+
+    # Condiciones de contorno
+    if aislado:
+
+        # Extremos aislados
+        nueva[0] = u[0] + 2 * lam * (u[1] - u[0])
+        nueva[-1] = u[-1] + 2 * lam * (u[-2] - u[-1])
+
+    else:
+
+        # Extremos absorbentes
+        nueva[0] = 0
+        nueva[-1] = 0
+
+    # Devolvemos la señal actualizada
+    return nueva
+
+# Recuperamos la señal inicial
+senal = u.copy()
+
+# Instantes que queremos representar
+tiempos = [0, 1, 10, 100, 500, 1400, 2000]
+
+# Calculamos el número de pasos
+pasos = round(2000 / dt)
+
+# Guardamos los resultados
+perfiles = {}
+
+for k in range(pasos + 1):
+
+    # Calculamos el tiempo actual
+    t = round(k * dt, 5)
+
+    # Guardamos la señal en los tiempos elegidos
+    if t in tiempos:
+        perfiles[t] = senal.copy()
+
+        print("Tiempo:", t,
+              "Amplitud máxima:", round(np.max(senal), 4))
+
+    # Actualizamos la señal
+    senal = difusion(senal, lam)
+
+# Representamos los primeros instantes
+plt.figure(figsize=(10, 5))
+
+for t in [0, 1, 10, 100]:
+    plt.plot(x, perfiles[t], label=f"t = {t}")
+
+plt.title("Evolución espacial de la señal")
+plt.xlabel("Posición")
+plt.ylabel("Densidad de señal")
+plt.legend()
+plt.grid()
+plt.show()
+
+# Representamos los últimos instantes
+plt.figure(figsize=(10, 5))
+
+for t in [100, 500, 1400, 2000]:
+    plt.plot(x, perfiles[t], label=f"t = {t}")
+
+plt.title("Aproximación al estado estacionario")
+plt.xlabel("Posición")
+plt.ylabel("Densidad de señal")
+plt.legend()
+plt.grid()
+plt.show()
+
+# Recuperamos la señal inicial
+senal = u.copy()
+
+# Listas para guardar los resultados
+tiempo = []
+centro = []
+intermedio = []
+extremo = []
+
+for k in range(pasos + 1):
+
+    # Guardamos el tiempo
+    tiempo.append(k * dt)
+
+    # Guardamos la señal en diferentes posiciones
+    centro.append(senal[int(60 / dx)])
+    intermedio.append(senal[int(40 / dx)])
+    extremo.append(senal[0])
+
+    # Actualizamos la señal
+    senal = difusion(senal, lam)
+
+# Representamos los resultados
+plt.figure(figsize=(10, 5))
+
+plt.plot(tiempo, centro, label="x = 60")
+plt.plot(tiempo, intermedio, label="x = 40")
+plt.plot(tiempo, extremo, label="x = 0")
+
+plt.title("Evolución temporal de la señal")
+plt.xlabel("Tiempo")
+plt.ylabel("Densidad de señal")
+plt.legend()
+plt.grid()
+plt.show()
+
+# Función para calcular la masa mediante trapecios
+def calcular_masa(u, dx):
+
+    masa = dx * (
+        u[0] / 2 +
+        np.sum(u[1:-1]) +
+        u[-1] / 2
+    )
+
+    return masa
+
+# Recuperamos la señal inicial
+senal = u.copy()
+
+# Listas para guardar los resultados
+masas = []
+tiempos_masa = []
+
+for k in range(pasos + 1):
+
+    # Calculamos la masa
+    masa = calcular_masa(senal, dx)
+
+    # Guardamos los resultados
+    masas.append(masa)
+    tiempos_masa.append(k * dt)
+
+    # Actualizamos la señal
+    senal = difusion(senal, lam)
+
+# Calculamos el equilibrio esperado
+equilibrio = masas[0] / L
+
+# Mostramos los resultados
+print("Masa teórica inicial:", 200)
+print("Masa numérica inicial:", masas[0])
+print("Masa final:", round(masas[-1], 4))
+print("Estado estacionario:", round(equilibrio, 4))
+
+# Calculamos la variación máxima de la masa
+variacion = np.max(np.abs(np.array(masas) - masas[0]))
+
+print("Variación máxima:", variacion)
+
+# Representamos la masa
+plt.figure(figsize=(10, 5))
+
+plt.plot(tiempos_masa, masas, color="green")
+
+plt.title("Conservación de la señal")
+plt.xlabel("Tiempo")
+plt.ylabel("Cantidad total de señal")
+plt.ylim(240, 260)
+plt.grid()
+plt.show()
+
+
+# Valores de lambda que queremos comparar
+valores_lambda = [0.4, 0.6]
+
+plt.figure(figsize=(10, 5))
+
+for valor in valores_lambda:
+
+    # Recuperamos la señal inicial
+    senal = u.copy()
+
+    # Recalculamos el paso temporal
+    dt_actual = valor * dx**2 / alpha
+
+    # Listas para guardar los resultados
+    tiempos_estabilidad = []
+    amplitudes = []
+
+    for k in range(round(10 / dt_actual) + 1):
+
+        t = round(k * dt_actual, 5)
+
+        # Calculamos la amplitud máxima absoluta
+        amplitud = np.max(np.abs(senal))
+
+        # Detenemos la simulación si es inestable
+        if not np.isfinite(amplitud) or amplitud > 1000000:
+
+            print("Simulación inestable con lambda =", valor)
+            print("Tiempo de interrupción:", t)
+            break
+
+        # Guardamos los resultados
+        tiempos_estabilidad.append(t)
+        amplitudes.append(amplitud)
+
+        # Actualizamos la señal
+        senal = difusion(senal, valor)
+
+    # Representamos los resultados
+    plt.plot(tiempos_estabilidad, amplitudes,
+             label=f"Lambda = {valor}")
+
+plt.title("Comparación de estabilidad")
+plt.xlabel("Tiempo")
+plt.ylabel("Amplitud máxima absoluta")
+plt.yscale("log")
+plt.legend()
+plt.grid()
+plt.show()
