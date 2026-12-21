@@ -37,7 +37,7 @@ uv run analysis/plot_p2_1.py                              # reads data/, writes 
 uv run analysis/plot_initial.py
 ```
 
-`agents` does one run per invocation and writes a run folder: `params.csv` (every parameter and seed used), `initial.csv`, `series.csv`, `trajectories.csv`, `final.csv` and `summary.csv` (status, steps, timing, compiler). A run that blows up stops with `status=aborted` in `summary.csv`. See [ADR-0005](docs/adr/0005-one-run-per-invocation.md). The contact-matrix model (`--interaction contacts`) is not implemented yet.
+`agents` does one run per invocation and writes a run folder: `params.csv` (every parameter and seed used), `initial.csv`, `series.csv`, `trajectories.csv`, `final.csv` and `summary.csv` (status, steps, timing, compiler). A run that blows up stops with `status=aborted` in `summary.csv`. See [ADR-0005](docs/adr/0005-one-run-per-invocation.md). `--interaction contacts --p 0.3 --matrix_seed 1` runs the contact-matrix model, and also writes `degrees.csv` (each agent's number of contacts). `--normalise false` drops the interaction denominators.
 
 Every run that uses random numbers prints its seeds. Record them with the results: the same seed gives the same agents and contact matrices on any compiler (see [ADR-0003](docs/adr/0003-portable-random-numbers.md)). Problem 2 has two seeds, one for the agents and one for the contact matrices, so the matrices can change while the agents stay fixed (see [ADR-0004](docs/adr/0004-separate-agent-and-matrix-seeds.md)).
 
