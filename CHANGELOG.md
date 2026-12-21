@@ -20,7 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Problem 2: explicit Euler for the global model, O(n + m) per step through the set totals. Stops on non-finite values or |production| > 10⁴, records negatives without clamping. Tests against the exact logistic solution (first order in Δt), the derivative at zero, direct sums and in-place updates.
 - `analysis/run_experiments.py` (experiments as run lists) with P2.1, and `analysis/plot_p2_1.py` with its two figures.
 - Problem 2: contact matrices A, B and D drawn from the matrix seed in the order of ADR-0004, and the contact model with direct dense sums (`--interaction contacts`). `--normalise false` for P2.5. Contact runs also write `degrees.csv`. Tests include p = 1 reproducing the global model to 1e-12.
-- P2.4 run list: global vs p = 0.3 (matrix seeds 1, 2, 3) vs p = 1, same agents.
+- P2.4 run list and `analysis/plot_p2_4.py`: mean and sd over time per run, and final production against r and the contact counts, with R² of linear fits.
 
 ### Changed
 

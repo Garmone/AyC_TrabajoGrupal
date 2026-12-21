@@ -11,7 +11,7 @@ Being built, at most one or two items. Each with its next step and any blocker: 
 
 - **Checkpoint 2, today (21 Dec, in class, 15 %).** Problem 2 global model done on branch `p2-euler`: Euler integrator with tests, `agents` on ADR-0005, P2.1 run and plotted (error ratio 2.000 between Δt = 0.05 and 0.025; with interactions both Δt reach the same steady state, max difference 4.7·10⁻³ during the transient). Next step: push `p2-euler`, open the PR for A to review; D writes the P2.1 results against the hypotheses. Problem 1 solver status: see A. (C)
 - **ADR-0005, Proposed, adopted by `agents`.** Next step: the team accepts it, then `diffusion` moves to it (A). (A + C)
-- **M2 contact matrices, branch `p2-contacts` (stacked on `p2-euler`).** Matrices, contact model, `--normalise` and tests done, plus the P2.4 run list. First numbers: p = 1 equals global to 4·10⁻¹⁶ relative; p = 0.3 raises the final mean slightly (+0.1 to +0.16) and roughly doubles the sd (0.51 → 0.92–1.09) for all three matrices. Next step: `analysis/plot_p2_4.py` (mean and sd over time, final production vs `degrees.csv`), then the PR once #1 is merged. (C)
+- **M2 contact matrices, branch `p2-contacts` (stacked on `p2-euler`).** Matrices, contact model, `--normalise`, tests, P2.4 runs and figures done. Results: p = 1 equals global to 5·10⁻¹⁶ relative; p = 0.3 raises the final mean slightly (+0.1 to +0.16) and roughly doubles the sd (0.51 → 0.92–1.09). In the global model r explains 99 % of the final spread; with p = 0.3 only 23 %, contact counts 70 %, both together 97 %. Competition contacts matter most (correlation −0.76; synergy contacts +0.39). Next step: push and open the PR once #1 is merged, then D or C writes P2.4 in the report against the hypothesis. (C)
 
 ## Dates
 
