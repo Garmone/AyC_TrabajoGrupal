@@ -9,7 +9,7 @@ Last reviewed: 2026-12-27
 
 Being built, at most one or two items. Each with its next step and any blocker: this is the handoff between sessions.
 
-- **ADR-0005, Proposed, adopted by `agents`.** Next step: the team accepts it, then `diffusion` moves to it (A). (A + C)
+- **ADR-0005, accepted on 28 Dec. `agents` follows it.** Next step: `diffusion` moves to flags and run folders, and the P1 run lists go into `run_experiments.py`. (A)
 - **P2.5: PR #3 (`p2-size` into `main`), waiting for A's review.** Runs and figures done; the PR also adds input checks to `agents` and clears run folders in `run_experiments.py`. Results:
   - With normalisation, the final mean barely changes with n (6.04 at n = 50, 5.69 at n = 800) but the sd falls from 1.31 to 0.60, towards the global model's 0.51: fewer agents mean more relative spread in contact counts.
   - Without normalisation (T = 10), interactions grow with n: the mean tends to s/c = 2.5 and the sd falls from 1.70 to 0.14. Δt = 0.05 is unstable at n = 1600 (aborted at t = 0.6) and fine at 0.025: a numerical, not a model, effect. For n ≤ 200, changes between Δt are below 6·10⁻³ and shrink linearly with Δt.
@@ -35,7 +35,6 @@ Agreed, waiting to start. Milestones in order; within a milestone, items run in 
 **M0 — Approach and conventions (by 16–17 Dec)**
 
 - Report sections 1.3 and 2.3 (see Now).
-- Agree on how experiments are run ([ADR-0005](adr/0005-one-run-per-invocation.md), see Now).
 - Agree a figure style: axis labels with units, parameters in title or caption, one helper in `analysis/`. (B)
 
 **M1 — Solvers and first results (by 21 Dec)**

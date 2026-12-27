@@ -27,6 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - Ignore the Word report draft and Office lock files.
+- ADR-0005 accepted by the team: one run per invocation, experiments as run lists, the per-run CSV layout.
 - `agents` takes flags and writes a run folder (ADR-0005) instead of positional arguments and a single `initial.csv`.
 
 ### Fixed
