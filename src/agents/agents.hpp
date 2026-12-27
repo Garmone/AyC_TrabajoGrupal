@@ -105,7 +105,7 @@ using SampleFn = std::function<void(double t, const State& s)>;
 // (in absolute value) stops the run. Negative productions are recorded, never changed.
 // sample is called at t = 0 and then at the first step with t >= each multiple of
 // sample_every, and once more on the state that stopped an aborted run.
-// sample_every = 0 never calls it.
+// sample_every = 0 never calls it; a negative one throws std::invalid_argument.
 RunResult integrate(const Params& p, const Contacts& contacts, State& s, double sample_every,
                     const SampleFn& sample);
 

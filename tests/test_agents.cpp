@@ -399,6 +399,38 @@ void t_end_must_be_a_multiple_of_dt() {
     CHECK(rejected(p));
 }
 
+void ranges_and_abort_threshold_are_checked() {
+    auto p = small_params();
+    p.r_min = p.r_max = 0.15;  // equal ends: every agent gets the same rate
+    CHECK(!rejected(p));
+    p.r_min = 0.3;
+    CHECK(rejected(p));
+
+    p = small_params();
+    p.init_min = 2.0;
+    p.init_max = 1.0;
+    CHECK(rejected(p));
+
+    p = small_params();
+    p.abort_above = 0.0;
+    CHECK(rejected(p));
+    p.abort_above = std::numeric_limits<double>::quiet_NaN();
+    CHECK(rejected(p));
+}
+
+void negative_sample_interval_throws() {
+    const auto p = small_params();
+    common::Rng rng(31);
+    auto s = agents::random_initial_state(p, rng);
+    bool threw = false;
+    try {
+        agents::integrate(p, {}, s, -1.0, [](double, const agents::State&) {});
+    } catch (const std::invalid_argument&) {
+        threw = true;
+    }
+    CHECK(threw);
+}
+
 }  // namespace
 
 int main() {
@@ -421,5 +453,7 @@ int main() {
     p_one_reproduces_global();
     contacts_need_matching_matrices();
     t_end_must_be_a_multiple_of_dt();
+    ranges_and_abort_threshold_are_checked();
+    negative_sample_interval_throws();
     return check_result();
 }

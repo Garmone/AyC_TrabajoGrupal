@@ -155,6 +155,10 @@ int run(int argc, char** argv) {
     args.finish();
     p.interaction = parse_interaction(interaction);
     agents::validate(p);
+    // integrate checks this too, but only after the run folder has been written.
+    if (!(series_every >= 0.0)) {
+        throw std::invalid_argument("--series_every must be >= 0");
+    }
     const auto track_x = parse_track(track, p.n);
     const auto track_y = parse_track(track, p.m);
     const fs::path dir = out;

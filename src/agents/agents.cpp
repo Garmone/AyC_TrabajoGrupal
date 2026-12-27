@@ -144,6 +144,12 @@ void validate(const Params& p) {
     if (!(p.k_x > 0.0) || !(p.k_y > 0.0)) {
         throw std::invalid_argument("k_x and k_y must be > 0");
     }
+    if (!(p.r_min <= p.r_max) || !(p.init_min <= p.init_max)) {
+        throw std::invalid_argument("r_min must be <= r_max and init_min <= init_max");
+    }
+    if (!(p.abort_above > 0.0)) {
+        throw std::invalid_argument("abort_above must be > 0");
+    }
     if (p.interaction == Interaction::contacts && !(p.p > 0.0 && p.p <= 1.0)) {
         throw std::invalid_argument("p must be in (0, 1] with interaction contacts");
     }
@@ -204,6 +210,9 @@ RunResult integrate(const Params& p, const Contacts& contacts, State& s, double 
     }
     if (s.x.size() != p.n || s.y.size() != p.m) {
         throw std::invalid_argument("state does not match n and m");
+    }
+    if (!(sample_every >= 0.0)) {
+        throw std::invalid_argument("sample_every must be >= 0");
     }
     RunResult result;
     Scratch scratch;

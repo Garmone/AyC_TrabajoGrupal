@@ -31,3 +31,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - `agents` rejects a `t_end` that is not a whole multiple of `dt`, instead of stopping short of it (`--t_end 1 --dt 0.3` ended at t = 0.9; `dt > t_end` ran no steps).
+- `agents` rejects `r_min > r_max`, `init_min > init_max`, `abort_above <= 0` (every run stopped at t = 0) and a negative `series_every`.
