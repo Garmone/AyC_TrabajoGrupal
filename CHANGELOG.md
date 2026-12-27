@@ -32,3 +32,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `agents` rejects a `t_end` that is not a whole multiple of `dt`, instead of stopping short of it (`--t_end 1 --dt 0.3` ended at t = 0.9; `dt > t_end` ran no steps).
 - `agents` rejects `r_min > r_max`, `init_min > init_max`, `abort_above <= 0` (every run stopped at t = 0) and a negative `series_every`.
+- `agents --track` rejects an index outside a set instead of dropping it. The default is the first five agents, or fewer when a set is smaller, so small runs still work. CTest now also runs two command-line checks of `agents`.
