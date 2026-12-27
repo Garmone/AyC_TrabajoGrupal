@@ -50,6 +50,15 @@ if(BUILD_TESTING)
     target_link_libraries(test_${name} PRIVATE common diffusion_lib agents_lib)
     add_test(NAME ${name} COMMAND test_${name})
   endforeach()
+
+  # Command-line checks of agents, which the unit tests cannot reach.
+  set(cli_out ${CMAKE_BINARY_DIR}/cli_tests)
+  add_test(NAME agents_track_out_of_range
+    COMMAND agents --n 3 --m 3 --t_end 1 --track 0,7 --out ${cli_out}/track_out_of_range)
+  set_tests_properties(agents_track_out_of_range PROPERTIES
+    PASS_REGULAR_EXPRESSION "--track: agent 7 out of range")
+  add_test(NAME agents_default_track_fits_small_sets
+    COMMAND agents --n 3 --m 3 --t_end 1 --out ${cli_out}/small_sets)
 endif()
 
 find_program(CLANG_FORMAT clang-format)

@@ -49,7 +49,17 @@ agents::Interaction parse_interaction(const std::string& text) {
     throw std::invalid_argument("--interaction must be global or contacts, got '" + text + "'");
 }
 
-// "all", or a comma-separated list of agent indices tracked in both sets.
+// "0,1,...", the indices of the first min(count, limit) agents.
+std::string first_agents(std::size_t count, std::size_t limit) {
+    std::string text;
+    for (std::size_t i = 0; i < std::min(count, limit); ++i) {
+        text += (i == 0 ? "" : ",") + std::to_string(i);
+    }
+    return text;
+}
+
+// "all", or a comma-separated list of agent indices tracked in both sets. Every index
+// must exist in the set: a silently dropped one would leave trajectories.csv short.
 std::vector<std::size_t> parse_track(const std::string& text, std::size_t count) {
     std::vector<std::size_t> indices;
     if (text == "all") {
@@ -67,9 +77,11 @@ std::vector<std::size_t> parse_track(const std::string& text, std::size_t count)
         if (ec != std::errc{} || ptr != end || item.empty()) {
             throw std::invalid_argument("--track: invalid agent index '" + item + "'");
         }
-        if (index < count) {
-            indices.push_back(index);
+        if (index >= count) {
+            throw std::invalid_argument("--track: agent " + item + " out of range for a set of " +
+                                        std::to_string(count));
         }
+        indices.push_back(index);
     }
     return indices;
 }
@@ -119,7 +131,6 @@ int run(int argc, char** argv) {
     std::string interaction = "global";
     std::string out = "data/agents";
     double series_every = 1.0;
-    std::string track = "0,1,2,3,4";
 
     args.read("n", p.n, "agents in X");
     args.read("m", p.m, "agents in Y");
@@ -144,6 +155,8 @@ int run(int argc, char** argv) {
     args.read("matrix_seed", matrix_seed, "contact matrix seed, unused with global (ADR-0004)");
     args.read("series_every", series_every,
               "time between rows of series.csv and trajectories.csv; 0 writes neither");
+    // Default: the first five agents, fewer if a set is smaller (n and m are read above).
+    std::string track = first_agents(std::min(p.n, p.m), 5);
     args.read("track", track, "agents written to trajectories.csv: all, or e.g. 0,1,2");
     args.read("out", out, "run folder");
 
@@ -155,6 +168,10 @@ int run(int argc, char** argv) {
     args.finish();
     p.interaction = parse_interaction(interaction);
     agents::validate(p);
+    // integrate checks this too, but only after the run folder has been written.
+    if (!(series_every >= 0.0)) {
+        throw std::invalid_argument("--series_every must be >= 0");
+    }
     const auto track_x = parse_track(track, p.n);
     const auto track_y = parse_track(track, p.m);
     const fs::path dir = out;

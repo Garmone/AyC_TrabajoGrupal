@@ -3,10 +3,19 @@
     uv run analysis/run_experiments.py P2.1     # one experiment
     uv run analysis/run_experiments.py          # all of them
 
-Every run writes to data/<experiment>/<run>/ (ADR-0005). Build the executables first:
+Every run writes to data/<experiment>/<run>/ (ADR-0005), which is emptied first so no file of
+an earlier run with other flags is left behind. data/<experiment>/machine.csv
+records the hardware the experiment ran on. Build the executables first:
 cmake --preset release && cmake --build --preset release
+
+Runs go one after another, never in parallel, so the timings of P2.5 are not disturbed by
+other runs. Close heavy programs while P2.5 runs.
 """
 
+import csv
+import os
+import platform
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -49,11 +58,112 @@ def p2_4() -> list[Run]:
     return runs
 
 
+def p2_5() -> list[Run]:
+    """Effect of size on the dynamics of the contact model (p = 0.3):
+    - norm_*: normalised model for growing n = m, three matrices each, reference T and dt.
+    - unnorm_*: without the denominators, T = 10, dt halved three times. The assignment asks
+      for n = m = 50, 100, 200; the larger sizes show where dt = 0.05 stops being stable."""
+    contacts = {"seed": SEED, "interaction": "contacts", "p": 0.3}
+    runs: list[Run] = []
+    for n in (50, 100, 200, 400, 800):
+        for matrix_seed in MATRIX_SEEDS:
+            flags = {**contacts, "n": n, "m": n, "matrix_seed": matrix_seed, "series_every": 1}
+            runs.append((f"norm_n{n}_matrix{matrix_seed}", flags))
+    for n in (50, 100, 200, 400, 800, 1600):
+        for dt in (0.05, 0.025, 0.0125, 0.00625):
+            flags = {**contacts, "n": n, "m": n, "matrix_seed": 1, "normalise": "false"}
+            flags |= {"t_end": 10, "dt": dt, "series_every": 0.1}
+            runs.append((f"unnorm_n{n}_dt{dt}", flags))
+    return runs
+
+
+def p2_5_cost() -> list[Run]:
+    """Effect of size on the cost, kept apart from P2.5 so the timings can be rerun alone on
+    a quiet machine. No output, so wall_seconds is the step loop only. Contacts take 200
+    steps (T = 10); the global model is far cheaper per step, so it takes 4000 (T = 200) to
+    be measurable. A first warm-up run brings the CPU to its sustained clock and is not
+    used. Three repetitions of each size, compared through the time per step."""
+    contacts = {"seed": SEED, "interaction": "contacts", "p": 0.3}
+    warm_up = {**contacts, "n": 800, "m": 800, "t_end": 10, "series_every": 0}
+    runs: list[Run] = [("warm_up", warm_up)]
+    for repetition in (1, 2, 3):
+        for n in (50, 100, 200, 400, 800, 1600, 3200):
+            timing = {"seed": SEED, "n": n, "m": n, "series_every": 0}
+            runs.append(
+                (f"time_contacts_n{n}_rep{repetition}", {**contacts, **timing, "t_end": 10})
+            )
+            runs.append((f"time_global_n{n}_rep{repetition}", {**timing, "t_end": 200}))
+    return runs
+
+
 # Experiment name -> (executable, runs).
 EXPERIMENTS: dict[str, tuple[str, list[Run]]] = {
     "P2.1": ("agents", p2_1()),
     "P2.4": ("agents", p2_4()),
+    "P2.5": ("agents", p2_5()),
+    "P2.5-cost": ("agents", p2_5_cost()),
 }
+
+
+def cpu_name() -> str:
+    if sys.platform == "win32":
+        import winreg
+
+        key = winreg.OpenKey(
+            winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\CentralProcessor\0"
+        )
+        return str(winreg.QueryValueEx(key, "ProcessorNameString")[0]).strip()
+    if sys.platform == "darwin":
+        command = ["sysctl", "-n", "machdep.cpu.brand_string"]
+        return subprocess.run(command, capture_output=True, text=True).stdout.strip()
+    for line in Path("/proc/cpuinfo").read_text().splitlines():
+        if line.startswith("model name"):
+            return line.split(":", 1)[1].strip()
+    return platform.processor() or "unknown"
+
+
+def memory_gb() -> str:
+    if sys.platform == "win32":
+        import ctypes
+
+        class MemoryStatus(ctypes.Structure):
+            _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong)] + [
+                (name, ctypes.c_ulonglong)
+                for name in (
+                    "total",
+                    "available",
+                    "total_page",
+                    "available_page",
+                    "total_virtual",
+                    "available_virtual",
+                    "available_extended",
+                )
+            ]
+
+        status = MemoryStatus()
+        status.length = ctypes.sizeof(MemoryStatus)
+        ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status))
+        return f"{status.total / 2**30:.1f}"
+    if sys.platform == "darwin":
+        command = ["sysctl", "-n", "hw.memsize"]
+        total = int(subprocess.run(command, capture_output=True, text=True).stdout)
+        return f"{total / 2**30:.1f}"
+    for line in Path("/proc/meminfo").read_text().splitlines():
+        if line.startswith("MemTotal"):
+            return f"{int(line.split()[1]) / 2**20:.1f}"
+    return "unknown"
+
+
+def write_machine(folder: Path) -> None:
+    """The hardware an experiment ran on, which the report must state for timings."""
+    folder.mkdir(parents=True, exist_ok=True)
+    with open(folder / "machine.csv", "w", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow(["key", "value"])
+        writer.writerow(["cpu", cpu_name()])
+        writer.writerow(["logical_cores", os.cpu_count()])
+        writer.writerow(["memory_gb", memory_gb()])
+        writer.writerow(["os", platform.platform()])
 
 
 def run_experiment(name: str) -> None:
@@ -61,8 +171,11 @@ def run_experiment(name: str) -> None:
     program = BUILD / (executable + (".exe" if sys.platform == "win32" else ""))
     if not program.exists():
         sys.exit(f"{program} not found: build the project first")
+    write_machine(DATA / name)
     for run_name, flags in runs:
         out = DATA / name / run_name
+        # A run without series writes no series.csv, so an old one would be read instead.
+        shutil.rmtree(out, ignore_errors=True)
         command = [str(program)]
         for flag, value in flags.items():
             command += [f"--{flag}", str(value)]

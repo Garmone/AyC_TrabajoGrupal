@@ -21,8 +21,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `analysis/run_experiments.py` (experiments as run lists) with P2.1, and `analysis/plot_p2_1.py` with its two figures.
 - Problem 2: contact matrices A, B and D drawn from the matrix seed in the order of ADR-0004, and the contact model with direct dense sums (`--interaction contacts`). `--normalise false` for P2.5. Contact runs also write `degrees.csv`. Tests include p = 1 reproducing the global model to 1e-12.
 - P2.4 run list and `analysis/plot_p2_4.py`: mean and sd over time per run, and final production against r and the contact counts, with R² of linear fits.
+- P2.5 run lists (`P2.5` for the dynamics, `P2.5-cost` for timings with a warm-up run) and `analysis/plot_p2_5.py`: dynamics against n with and without normalisation, Δt check, and time per step against the O(n²) and O(n) estimates. `run_experiments.py` records the machine in `machine.csv`.
 
 ### Changed
 
 - Ignore the Word report draft and Office lock files.
 - `agents` takes flags and writes a run folder (ADR-0005) instead of positional arguments and a single `initial.csv`.
+
+### Fixed
+
+- `agents` rejects a `t_end` that is not a whole multiple of `dt`, instead of stopping short of it (`--t_end 1 --dt 0.3` ended at t = 0.9; `dt > t_end` ran no steps).
+- `agents` rejects `r_min > r_max`, `init_min > init_max`, `abort_above <= 0` (every run stopped at t = 0) and a negative `series_every`.
+- `agents --track` rejects an index outside a set instead of dropping it. The default is the first five agents, or fewer when a set is smaller, so small runs still work. CTest now also runs two command-line checks of `agents`.
+- `run_experiments.py` empties each run folder before the run, so a file from an earlier run with other flags (an old `series.csv` after switching to `series_every 0`) is never read as current.

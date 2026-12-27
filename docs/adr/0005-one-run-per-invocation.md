@@ -51,6 +51,7 @@ Shared conventions:
 - Times in `--save_times` and `--series_every` are targets. A row is written at the first step with t ≥ the target, and the actual t is written, so any Δt works.
 - `--series_every 0` turns off `series.csv`, `trajectories.csv` and `probes.csv`. The timing runs in P2.5 use it, so `wall_seconds` measures only the step loop. Matrix generation is never timed.
 - Long ("tidy") format everywhere, so every file loads with `pandas.read_csv` without reshaping.
+- `run_experiments.py` writes `data/<experiment>/machine.csv` (CPU, cores, memory, OS), since the report must state the hardware behind every timing.
 - A run that blows up (non-finite values, or values above the abort threshold) is a valid result, not a program error: it stops, writes `summary.csv` with `status=aborted` and the step and reason, and exits with 0. Exit code 1 means a usage or I/O error.
 
 ## Alternatives considered
