@@ -1,6 +1,6 @@
 # ADR-0005: One run per invocation, experiments as Python run lists
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-28)
 - **Date:** 2026-12-16
 
 ## Context

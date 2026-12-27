@@ -9,12 +9,13 @@ Last reviewed: 2026-12-27
 
 Being built, at most one or two items. Each with its next step and any blocker: this is the handoff between sessions.
 
-- **ADR-0005, Proposed, adopted by `agents`.** Next step: the team accepts it, then `diffusion` moves to it (A). (A + C)
+- **ADR-0005, accepted on 28 Dec. `agents` follows it.** Next step: `diffusion` moves to flags and run folders, and the P1 run lists go into `run_experiments.py`. (A)
 - **P2.5: PR #3 (`p2-size` into `main`), waiting for A's review.** Runs and figures done; the PR also adds input checks to `agents` and clears run folders in `run_experiments.py`. Results:
   - With normalisation, the final mean barely changes with n (6.04 at n = 50, 5.69 at n = 800) but the sd falls from 1.31 to 0.60, towards the global model's 0.51: fewer agents mean more relative spread in contact counts.
   - Without normalisation (T = 10), interactions grow with n: the mean tends to s/c = 2.5 and the sd falls from 1.70 to 0.14. Δt = 0.05 is unstable at n = 1600 (aborted at t = 0.6) and fine at 0.025: a numerical, not a model, effect. For n ≤ 200, changes between Δt are below 6·10⁻³ and shrink linearly with Δt.
   - Cost per step: exponent 2.05 for the dense contact model (estimate 4n² multiply-adds, about 0.7·10⁹ per second throughout), 1.03 for the global model with totals; at n = 3200, 59 ms vs 32 µs per step. Machine: i5-1035G1, 8 logical cores, 7.7 GB, Windows 11, gcc 16.2.0 -O3.
   - Next step: A reviews #3. D writes P2.1 (results in #1), P2.4 (in #2) and P2.5 in the report against the hypotheses. (A, C, D)
+- **M4 rerun script: `analysis/reproduce.py` in a PR stacked on #3 (`p2-reproduce`).** Checked from a fresh clone: same data and figures, except the P2.5 timings. C has a Word draft of the P2.1 and P2.4 report sections, to hand to whoever writes them. Next step: merge after #3; add Problem 1 once `diffusion` has run lists. (C)
 
 ## Dates
 
@@ -34,7 +35,6 @@ Agreed, waiting to start. Milestones in order; within a milestone, items run in 
 **M0 — Approach and conventions (by 16–17 Dec)**
 
 - Report sections 1.3 and 2.3 (see Now).
-- Agree on how experiments are run ([ADR-0005](adr/0005-one-run-per-invocation.md), see Now).
 - Agree a figure style: axis labels with units, parameters in title or caption, one helper in `analysis/`. (B)
 
 **M1 — Solvers and first results (by 21 Dec)**
