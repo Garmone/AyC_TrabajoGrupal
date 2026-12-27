@@ -3,7 +3,8 @@
     uv run analysis/run_experiments.py P2.1     # one experiment
     uv run analysis/run_experiments.py          # all of them
 
-Every run writes to data/<experiment>/<run>/ (ADR-0005), and data/<experiment>/machine.csv
+Every run writes to data/<experiment>/<run>/ (ADR-0005), which is emptied first so no file of
+an earlier run with other flags is left behind. data/<experiment>/machine.csv
 records the hardware the experiment ran on. Build the executables first:
 cmake --preset release && cmake --build --preset release
 
@@ -14,6 +15,7 @@ other runs. Close heavy programs while P2.5 runs.
 import csv
 import os
 import platform
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -172,6 +174,8 @@ def run_experiment(name: str) -> None:
     write_machine(DATA / name)
     for run_name, flags in runs:
         out = DATA / name / run_name
+        # A run without series writes no series.csv, so an old one would be read instead.
+        shutil.rmtree(out, ignore_errors=True)
         command = [str(program)]
         for flag, value in flags.items():
             command += [f"--{flag}", str(value)]
