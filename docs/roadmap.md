@@ -15,6 +15,7 @@ Being built, at most one or two items. Each with its next step and any blocker: 
   - Without normalisation (T = 10), interactions grow with n: the mean tends to s/c = 2.5 and the sd falls from 1.70 to 0.14. Δt = 0.05 is unstable at n = 1600 (aborted at t = 0.6) and fine at 0.025: a numerical, not a model, effect. For n ≤ 200, changes between Δt are below 6·10⁻³ and shrink linearly with Δt.
   - Cost per step: exponent 2.05 for the dense contact model (estimate 4n² multiply-adds, about 0.7·10⁹ per second throughout), 1.03 for the global model with totals; at n = 3200, 59 ms vs 32 µs per step. Machine: i5-1035G1, 8 logical cores, 7.7 GB, Windows 11, gcc 16.2.0 -O3.
   - Next step: A reviews #3. D writes P2.1 (results in #1), P2.4 (in #2) and P2.5 in the report against the hypotheses. (A, C, D)
+- **M4 rerun script: `analysis/reproduce.py` in a PR stacked on #3 (`p2-reproduce`).** Checked from a fresh clone: same data and figures, except the P2.5 timings. C has a Word draft of the P2.1 and P2.4 report sections, to hand to whoever writes them. Next step: merge after #3; add Problem 1 once `diffusion` has run lists. (C)
 
 ## Dates
 
