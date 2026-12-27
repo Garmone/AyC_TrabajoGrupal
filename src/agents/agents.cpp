@@ -136,6 +136,11 @@ void validate(const Params& p) {
     if (!(p.dt > 0.0) || !(p.t_end >= 0.0)) {
         throw std::invalid_argument("dt must be > 0 and t_end >= 0");
     }
+    // Otherwise the run would stop short of t_end (t_end = 1, dt = 0.3 ends at t = 0.9).
+    const double ratio = p.t_end / p.dt;
+    if (std::abs(ratio - std::round(ratio)) > 1e-9 * std::max(1.0, ratio)) {
+        throw std::invalid_argument("t_end must be a whole multiple of dt");
+    }
     if (!(p.k_x > 0.0) || !(p.k_y > 0.0)) {
         throw std::invalid_argument("k_x and k_y must be > 0");
     }

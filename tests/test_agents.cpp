@@ -374,6 +374,31 @@ void contacts_need_matching_matrices() {
     CHECK(threw);
 }
 
+bool rejected(const agents::Params& p) {
+    try {
+        agents::validate(p);
+    } catch (const std::invalid_argument&) {
+        return true;
+    }
+    return false;
+}
+
+void t_end_must_be_a_multiple_of_dt() {
+    auto p = small_params();
+    CHECK(!rejected(p));  // reference: T = 200, dt = 0.05
+    p.t_end = 10.0;
+    p.dt = 0.00625;
+    CHECK(!rejected(p));
+    p.t_end = 0.0;
+    CHECK(!rejected(p));
+    p.t_end = 1.0;
+    p.dt = 0.3;
+    CHECK(rejected(p));
+    p.t_end = 0.01;  // dt > t_end would run no steps at all
+    p.dt = 0.05;
+    CHECK(rejected(p));
+}
+
 }  // namespace
 
 int main() {
@@ -395,5 +420,6 @@ int main() {
     contacts_match_direct_sums();
     p_one_reproduces_global();
     contacts_need_matching_matrices();
+    t_end_must_be_a_multiple_of_dt();
     return check_result();
 }

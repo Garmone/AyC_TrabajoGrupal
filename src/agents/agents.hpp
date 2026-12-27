@@ -43,7 +43,7 @@ struct Params {
 };
 
 // Throws std::invalid_argument for parameters the model is not defined for (n, m < 2,
-// dt <= 0, ...).
+// dt <= 0, t_end not a whole multiple of dt, ...).
 void validate(const Params& p);
 
 // Per-agent growth rates and the current productions of both sets.
