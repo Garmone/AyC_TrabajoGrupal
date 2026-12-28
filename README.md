@@ -44,4 +44,10 @@ Every run that uses random numbers prints its seeds. Record them with the result
 
 ## Reproducing the report
 
+```bash
+uv run analysis/reproduce.py    # build, test, rerun every experiment, regenerate every figure
+```
+
+From a fresh clone this takes about 3.5 minutes on the machine in the report. Every run is seeded, so the data and figures come out byte-identical, except `p2_5_cost.png` and the P2.5-cost timings, which depend on the machine. Problem 1 is not in it yet.
+
 Each experiment in the report lists the command, parameters and seed that produced its data. The compiler, flags and hardware used for timings are in the report's section on Problem 2.5.
