@@ -18,6 +18,10 @@ namespace agents {
 // contacts: only through the random contact matrices A, B and D (section 2.2).
 enum class Interaction { global, contacts };
 
+// multiplicative: the competition term of the assignment, c x_i times the mean of the
+// others. additive: the same without the factor x_i (P2.3), so it does not vanish at x_i = 0.
+enum class Competition { multiplicative, additive };
+
 // Defaults are the assignment's reference configuration (section 2.3).
 struct Params {
     std::size_t n = 100;
@@ -37,6 +41,7 @@ struct Params {
     double t_end = 200.0;
     double abort_above = 1e4;  // stop a run on |production| above this or non-finite values
     Interaction interaction = Interaction::global;
+    Competition competition = Competition::multiplicative;
     // false drops the denominators of the interaction terms (m, n - 1, ... or p m,
     // p (n - 1), ...), as P2.5 asks.
     bool normalise = true;
@@ -71,7 +76,7 @@ struct Contacts {
 // every contact of a smaller one.
 Contacts draw_contacts(const Params& p, common::Rng& matrix_rng);
 
-// dx/dt and dy/dt at the current state, for the model in p.interaction.
+// dx/dt and dy/dt at the current state, for the model in p.interaction and p.competition.
 // Global: the sums over the other agents of a set are the set total minus the agent
 // itself, so a call costs O(n + m) instead of O(n^2 + m^2).
 // Contacts: the direct dense products A x, B y, D y and D^T x, O(n^2 + m^2 + n m).
