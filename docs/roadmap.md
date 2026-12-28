@@ -10,12 +10,12 @@ Last reviewed: 2026-12-27
 Being built, at most one or two items. Each with its next step and any blocker: this is the handoff between sessions.
 
 - **ADR-0005, accepted on 28 Dec. `agents` follows it.** Next step: `diffusion` moves to flags and run folders, and the P1 run lists go into `run_experiments.py`. (A)
-- **P2.5: PR #3 (`p2-size` into `main`), waiting for A's review.** Runs and figures done; the PR also adds input checks to `agents` and clears run folders in `run_experiments.py`. Results:
+- **P2.5 merged in #3.** Results, for D to write up against H5:
   - With normalisation, the final mean barely changes with n (6.04 at n = 50, 5.69 at n = 800) but the sd falls from 1.31 to 0.60, towards the global model's 0.51: fewer agents mean more relative spread in contact counts.
   - Without normalisation (T = 10), interactions grow with n: the mean tends to s/c = 2.5 and the sd falls from 1.70 to 0.14. Δt = 0.05 is unstable at n = 1600 (aborted at t = 0.6) and fine at 0.025: a numerical, not a model, effect. For n ≤ 200, changes between Δt are below 6·10⁻³ and shrink linearly with Δt.
   - Cost per step: exponent 2.05 for the dense contact model (estimate 4n² multiply-adds, about 0.7·10⁹ per second throughout), 1.03 for the global model with totals; at n = 3200, 59 ms vs 32 µs per step. Machine: i5-1035G1, 8 logical cores, 7.7 GB, Windows 11, gcc 16.2.0 -O3.
-  - Next step: A reviews #3. D writes P2.1 (results in #1), P2.4 (in #2) and P2.5 in the report against the hypotheses. (A, C, D)
-- **M4 rerun script: `analysis/reproduce.py` in a PR stacked on #3 (`p2-reproduce`).** Checked from a fresh clone: same data and figures, except the P2.5 timings. C has a Word draft of the P2.1 and P2.4 report sections, to hand to whoever writes them. Next step: merge after #3; add Problem 1 once `diffusion` has run lists. (C)
+  - Next step: D writes P2.1 (results in #1, C's Word draft), P2.4 (#2, same draft) and P2.5 in the report against the hypotheses. (D)
+- **M4 rerun script `analysis/reproduce.py`: reviewed in #4, which was merged into `p2-size` after #3 had already landed, so it reaches `main` in its own PR.** Checked from a fresh clone: same data and figures, except the P2.5 timings. Next step: merge; then P2.2 and P2.3 (C), and Problem 1 is added to it once `diffusion` has run lists. (C)
 
 ## Dates
 
@@ -52,12 +52,11 @@ Agreed, waiting to start. Milestones in order; within a milestone, items run in 
 
 - P1.1 spatio-temporal evolution, P1.2 conservation and steady state, P1.4 absorbing vs insulated ends. (B)
 - P1.3 stability (λ = 0.4 vs 0.6) and convergence (Δx = 0.5, 0.25, 0.125 at t = 10, 100), P1.5 homogenisation time vs L²/α. (A)
-- P2.1 validation (Δt = 0.05 vs 0.025), P2.4 global vs p = 0.3 (≥ 3 matrices) and p = 1. (C)
-- P2.2 synergy and competition regimes, P2.3 positivity (additive competition variant, model vs method negatives), P2.5 size and cost (normalised vs not, T = 10, timings, hardware and flags, O(n+m) with precomputed totals). (D)
+- P2.2 synergy and competition regimes, P2.3 positivity (additive competition variant, model vs method negatives): runs and figures (C), write-up (D). P2.1, P2.4 and P2.5 are done; their write-up is in Now. (C, D)
 
 **M4 — Hand-in (9–12 Jan)**
 
-- Script that reruns every experiment and regenerates every figure. Check it from a fresh clone. (C)
+- `analysis/reproduce.py` reruns every experiment and figure (done for Problem 2). Add Problem 1 to it, then check it again from a fresh clone. (C)
 - Assemble the report: an AI-use note, every figure listing its parameters and seed, export to PDF. (B + D)
 - Tag the submitted commit.
 
@@ -79,8 +78,8 @@ Four people, each owning one half of a problem. Every PR is reviewed by someone 
 |---|---|---|---|---|
 | A | P1 numerics | FTCS solver, boundaries, blow-up check, tests | P1.3, P1.5 | Ghost-node justification, P1.3, P1.5 |
 | B | P1 analysis | Figure helper, P1 plotting scripts | P1.1, P1.2, P1.4 | 1.3 design, P1.1, P1.2, P1.4 |
-| C | P2 numerics | Euler integrator, contact matrices, tests, rerun-all script | P2.1, P2.4 | P2.1, P2.4 |
-| D | P2 analysis | Additive-competition variant, timing harness, P2 plotting scripts | P2.2, P2.3, P2.5 | 2.3 design, P2.2, P2.3, P2.5 |
+| C | P2 code | Euler integrator, contact matrices, additive-competition variant, timing harness, P2 run lists and plotting scripts, tests, rerun-all script | P2.1–P2.5 (runs and figures) | Drafts and numbers for D |
+| D | P2 analysis | — | Interpretation of P2.1–P2.5 | 2.3 design, P2.1–P2.5 |
 
 Reviewers: A ↔ C review each other's solvers; B ↔ D review each other's scripts and report sections.
 
