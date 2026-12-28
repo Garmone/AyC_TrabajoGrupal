@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 # One per report figure set, in report order. Each reads data/ and writes figures/.
-PLOT_SCRIPTS = ["plot_p2_1.py", "plot_p2_4.py", "plot_p2_5.py"]
+PLOT_SCRIPTS = ["plot_p2_1.py", "plot_p2_2.py", "plot_p2_3.py", "plot_p2_4.py", "plot_p2_5.py"]
 
 STEPS = [
     ["cmake", "--preset", "release"],
