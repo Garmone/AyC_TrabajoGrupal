@@ -15,7 +15,10 @@ Being built, at most one or two items. Each with its next step and any blocker: 
   - Without normalisation (T = 10), interactions grow with n: the mean tends to s/c = 2.5 and the sd falls from 1.70 to 0.14. Δt = 0.05 is unstable at n = 1600 (aborted at t = 0.6) and fine at 0.025: a numerical, not a model, effect. For n ≤ 200, changes between Δt are below 6·10⁻³ and shrink linearly with Δt.
   - Cost per step: exponent 2.05 for the dense contact model (estimate 4n² multiply-adds, about 0.7·10⁹ per second throughout), 1.03 for the global model with totals; at n = 3200, 59 ms vs 32 µs per step. Machine: i5-1035G1, 8 logical cores, 7.7 GB, Windows 11, gcc 16.2.0 -O3.
   - Next step: D writes P2.1 (results in #1, C's Word draft), P2.4 (#2, same draft) and P2.5 in the report against the hypotheses. (D)
-- **M4 rerun script `analysis/reproduce.py`: reviewed in #4, which was merged into `p2-size` after #3 had already landed, so it reaches `main` in its own PR.** Checked from a fresh clone: same data and figures, except the P2.5 timings. Next step: merge; then P2.2 and P2.3 (C), and Problem 1 is added to it once `diffusion` has run lists. (C)
+- **P2.2 and P2.3: runs and figures done, in a PR after #5.** Results, for D to write up against H2 and H3:
+  - P2.2, final mean and sd (X; Y within sampling): reference 5.69 / 0.51, no synergy 4.22 / 1.14, no competition 13.42 / 0.53, against 5.7 / 0.5, 4.2 / 1.2, 13.4 / 0.55 predicted in table 4. No-synergy range 1.55–5.78 (predicted 1.6–5.8). Both means stay within 1 % of their final value from t = 32, 41 and 38. No synergy is not fully settled at T = 200: the slowest agent still moves 0.032 by T = 1000 (mean change −2·10⁻⁴). Without competition the slowest agents end highest; with competition the fastest do (`p2_2_final_vs_r.png`).
+  - P2.3: at x₁ = 0, dx₁/dt is 0 (multiplicative) and −c x₂ = −5 (additive). Multiplicative: x₁ only goes negative for Δt = 0.4 and 0.2, by flipping sign every step (10 and 17 flips, min −0.39 and −3·10⁻⁹); the smallest Euler factor 1 + Δt g is −1.77 and −0.28 there, and ≥ 0.36 for Δt ≤ 0.1, where x₁ decays to about 10⁻¹¹ by T = 4 without crossing. Additive: x₁ crosses zero for every Δt, at t = 0.020052 for Δt ≥ 0.025 (in the first step) converging to 0.020014, first order; it then runs away and reaches the 10⁴ abort at t ≈ 3.42 (3.70 at Δt = 0.05).
+  - Next step: D writes P2.2 and P2.3 against H2 and H3. Then Problem 1 goes into `reproduce.py` once `diffusion` has run lists. (C, D)
 
 ## Dates
 
@@ -52,7 +55,6 @@ Agreed, waiting to start. Milestones in order; within a milestone, items run in 
 
 - P1.1 spatio-temporal evolution, P1.2 conservation and steady state, P1.4 absorbing vs insulated ends. (B)
 - P1.3 stability (λ = 0.4 vs 0.6) and convergence (Δx = 0.5, 0.25, 0.125 at t = 10, 100), P1.5 homogenisation time vs L²/α. (A)
-- P2.2 synergy and competition regimes, P2.3 positivity (additive competition variant, model vs method negatives): runs and figures (C), write-up (D). P2.1, P2.4 and P2.5 are done; their write-up is in Now. (C, D)
 
 **M4 — Hand-in (9–12 Jan)**
 

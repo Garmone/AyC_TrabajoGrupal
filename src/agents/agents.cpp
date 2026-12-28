@@ -36,13 +36,14 @@ Norms norms(const Params& p) {
 // other set - competition with the rest of the own set. own_total and other_total are
 // the sums of the productions of each set.
 void global_set_derivatives(const std::vector<double>& r, const std::vector<double>& z, double k,
-                            double s, double c, double own_total, double other_total,
+                            double s, double c, bool additive, double own_total, double other_total,
                             double synergy_norm, double competition_norm, std::vector<double>& dz) {
     const double synergy = s * other_total / synergy_norm;
     dz.resize(z.size());
     for (std::size_t i = 0; i < z.size(); ++i) {
         const double growth = r[i] * z[i] * (1.0 - z[i] / k);
-        const double competition = c * z[i] * (own_total - z[i]) / competition_norm;
+        const double own = additive ? 1.0 : z[i];
+        const double competition = c * own * (own_total - z[i]) / competition_norm;
         dz[i] = growth + synergy - competition;
     }
 }
@@ -52,6 +53,7 @@ void contacts_derivatives(const Params& p, const Contacts& contacts, const State
                           std::vector<double>& dx, std::vector<double>& dy) {
     const std::size_t n = s.x.size(), m = s.y.size();
     const Norms norm = norms(p);
+    const bool additive = p.competition == Competition::additive;
 
     // Synergy sums first: (D y)_i into dx and (D^T x)_j into dy, in one pass over D
     // row by row, so D is read in memory order.
@@ -71,8 +73,9 @@ void contacts_derivatives(const Params& p, const Contacts& contacts, const State
             competition += contacts.a[i * n + u] * s.x[u];
         }
         const double growth = s.r_x[i] * s.x[i] * (1.0 - s.x[i] / p.k_x);
+        const double own = additive ? 1.0 : s.x[i];
         dx[i] = growth + p.s_x * dx[i] / norm.synergy_x -
-                p.c_x * s.x[i] * competition / norm.competition_x;
+                p.c_x * own * competition / norm.competition_x;
     }
     for (std::size_t j = 0; j < m; ++j) {
         double competition = 0.0;  // (B y)_j
@@ -80,8 +83,9 @@ void contacts_derivatives(const Params& p, const Contacts& contacts, const State
             competition += contacts.b[j * m + v] * s.y[v];
         }
         const double growth = s.r_y[j] * s.y[j] * (1.0 - s.y[j] / p.k_y);
+        const double own = additive ? 1.0 : s.y[j];
         dy[j] = growth + p.s_y * dy[j] / norm.synergy_y -
-                p.c_y * s.y[j] * competition / norm.competition_y;
+                p.c_y * own * competition / norm.competition_y;
     }
 }
 
@@ -184,10 +188,11 @@ void derivatives(const Params& p, const Contacts& contacts, const State& s, std:
     const Norms norm = norms(p);
     const double total_x = total(s.x);
     const double total_y = total(s.y);
-    global_set_derivatives(s.r_x, s.x, p.k_x, p.s_x, p.c_x, total_x, total_y, norm.synergy_x,
-                           norm.competition_x, dx);
-    global_set_derivatives(s.r_y, s.y, p.k_y, p.s_y, p.c_y, total_y, total_x, norm.synergy_y,
-                           norm.competition_y, dy);
+    const bool additive = p.competition == Competition::additive;
+    global_set_derivatives(s.r_x, s.x, p.k_x, p.s_x, p.c_x, additive, total_x, total_y,
+                           norm.synergy_x, norm.competition_x, dx);
+    global_set_derivatives(s.r_y, s.y, p.k_y, p.s_y, p.c_y, additive, total_y, total_x,
+                           norm.synergy_y, norm.competition_y, dy);
 }
 
 void euler_step(const Params& p, const Contacts& contacts, State& s, Scratch& scratch) {

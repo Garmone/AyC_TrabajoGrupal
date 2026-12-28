@@ -23,6 +23,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - P2.4 run list and `analysis/plot_p2_4.py`: mean and sd over time per run, and final production against r and the contact counts, with R² of linear fits.
 - P2.5 run lists (`P2.5` for the dynamics, `P2.5-cost` for timings with a warm-up run) and `analysis/plot_p2_5.py`: dynamics against n with and without normalisation, Δt check, and time per step against the O(n²) and O(n) estimates. `run_experiments.py` records the machine in `machine.csv`.
 - `analysis/reproduce.py`: builds, runs the tests, reruns every experiment and regenerates every figure. Checked from a fresh clone: all 235 data files and every figure except `p2_5_cost.png` (timings) match the committed results byte for byte.
+- Problem 2: additive competition (`--competition additive`, P2.3), which drops the factor x_i so the term does not vanish at x_i = 0, in the global and the contact model. `--x0` and `--y0` set the initial productions explicitly; the rates still come from the seed. Tests: direct sums and p = 1 for both forms, the derivative at x_i = 0, and the H3 configuration crossing zero only with the additive form.
+- P2.2 run list and `analysis/plot_p2_2.py`: reference, no synergy and no competition on the same agents (plus no synergy to T = 1000), with mean and sd over time against the H2 predictions, representative trajectories and final production against r.
+- P2.3 run list and `analysis/plot_p2_3.py`: n = m = 2, s = 0, c = 1, x(0) = (0.1, 5), both competition forms with dt from 0.4 to 0.00078125; trajectories, crossing time against dt and the Euler factor 1 + dt g.
+- `reproduce.py` also runs the P2.2 and P2.3 plots.
 
 ### Changed
 

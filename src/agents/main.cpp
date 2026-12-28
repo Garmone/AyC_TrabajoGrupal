@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <charconv>
+#include <cmath>
 #include <cstdint>
 #include <exception>
 #include <filesystem>
@@ -47,6 +48,42 @@ agents::Interaction parse_interaction(const std::string& text) {
         return agents::Interaction::contacts;
     }
     throw std::invalid_argument("--interaction must be global or contacts, got '" + text + "'");
+}
+
+agents::Competition parse_competition(const std::string& text) {
+    if (text == "multiplicative") {
+        return agents::Competition::multiplicative;
+    }
+    if (text == "additive") {
+        return agents::Competition::additive;
+    }
+    throw std::invalid_argument("--competition must be multiplicative or additive, got '" + text +
+                                "'");
+}
+
+// "" (keep the drawn values), or one comma-separated production per agent of the set.
+std::vector<double> parse_productions(const std::string& flag, const std::string& text,
+                                      std::size_t count) {
+    std::vector<double> values;
+    if (text.empty()) {
+        return values;
+    }
+    std::stringstream in(text);
+    std::string item;
+    while (std::getline(in, item, ',')) {
+        double value = 0.0;
+        const char* end = item.data() + item.size();
+        const auto [ptr, ec] = std::from_chars(item.data(), end, value);
+        if (ec != std::errc{} || ptr != end || item.empty() || !std::isfinite(value)) {
+            throw std::invalid_argument("--" + flag + ": invalid production '" + item + "'");
+        }
+        values.push_back(value);
+    }
+    if (values.size() != count) {
+        throw std::invalid_argument("--" + flag + ": " + std::to_string(values.size()) +
+                                    " values for a set of " + std::to_string(count));
+    }
+    return values;
 }
 
 // "0,1,...", the indices of the first min(count, limit) agents.
@@ -129,6 +166,8 @@ int run(int argc, char** argv) {
     std::uint64_t seed = 2026;
     std::uint64_t matrix_seed = 1;
     std::string interaction = "global";
+    std::string competition = "multiplicative";
+    std::string x0, y0;
     std::string out = "data/agents";
     double series_every = 1.0;
 
@@ -149,6 +188,10 @@ int run(int argc, char** argv) {
     args.read("t_end", p.t_end, "final time T");
     args.read("abort_above", p.abort_above, "stop when |production| exceeds this");
     args.read("interaction", interaction, "global or contacts (random contact matrices)");
+    args.read("competition", competition,
+              "multiplicative (c x_i times the others) or additive (without x_i, P2.3)");
+    args.read("x0", x0, "initial productions of X, e.g. 0.1,5, instead of the drawn ones");
+    args.read("y0", y0, "the same for Y");
     args.read("normalise", p.normalise,
               "divide interaction terms by the expected number of contacts (false for P2.5)");
     args.read("seed", seed, "agent seed: growth rates and initial productions (ADR-0004)");
@@ -167,6 +210,7 @@ int run(int argc, char** argv) {
     }
     args.finish();
     p.interaction = parse_interaction(interaction);
+    p.competition = parse_competition(competition);
     agents::validate(p);
     // integrate checks this too, but only after the run folder has been written.
     if (!(series_every >= 0.0)) {
@@ -174,6 +218,8 @@ int run(int argc, char** argv) {
     }
     const auto track_x = parse_track(track, p.n);
     const auto track_y = parse_track(track, p.m);
+    const auto x0_values = parse_productions("x0", x0, p.n);
+    const auto y0_values = parse_productions("y0", y0, p.m);
     const fs::path dir = out;
 
     {
@@ -183,12 +229,23 @@ int run(int argc, char** argv) {
                                 p.interaction == agents::Interaction::global;
             // Quoted when it holds commas (--track 0,1,2), as CSV readers expect.
             const bool quote = value.find(',') != std::string::npos;
-            params.row(name, unused ? "unused" : quote ? '"' + value + '"' : value);
+            const bool drawn = (name == "x0" || name == "y0") && value.empty();
+            params.row(name, unused  ? "unused"
+                             : drawn ? "drawn"
+                             : quote ? '"' + value + '"'
+                                     : value);
         }
     }
 
     common::Rng agent_rng(seed);
     auto state = agents::random_initial_state(p, agent_rng);
+    // Drawn first in any case, so the growth rates are those of the seed.
+    if (!x0_values.empty()) {
+        state.x = x0_values;
+    }
+    if (!y0_values.empty()) {
+        state.y = y0_values;
+    }
     write_state(dir / "initial.csv", state);
 
     // Drawn before integrate, so wall_seconds never includes it (P2.5).

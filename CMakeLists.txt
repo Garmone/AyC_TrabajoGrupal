@@ -59,6 +59,14 @@ if(BUILD_TESTING)
     PASS_REGULAR_EXPRESSION "--track: agent 7 out of range")
   add_test(NAME agents_default_track_fits_small_sets
     COMMAND agents --n 3 --m 3 --t_end 1 --out ${cli_out}/small_sets)
+  add_test(NAME agents_x0_needs_one_value_per_agent
+    COMMAND agents --n 3 --m 3 --t_end 1 --x0 0.1,5 --out ${cli_out}/x0_count)
+  set_tests_properties(agents_x0_needs_one_value_per_agent PROPERTIES
+    PASS_REGULAR_EXPRESSION "--x0: 2 values for a set of 3")
+  add_test(NAME agents_unknown_competition
+    COMMAND agents --n 3 --m 3 --t_end 1 --competition linear --out ${cli_out}/competition)
+  set_tests_properties(agents_unknown_competition PROPERTIES
+    PASS_REGULAR_EXPRESSION "--competition must be multiplicative or additive")
 endif()
 
 find_program(CLANG_FORMAT clang-format)

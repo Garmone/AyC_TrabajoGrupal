@@ -41,6 +41,42 @@ def p2_1() -> list[Run]:
     return runs
 
 
+def p2_2() -> list[Run]:
+    """Global model on the same agents: the reference, no synergy (s = s' = 0) and no
+    competition (c = c' = 0), to T = 200. Without synergy the slowest agents relax with a
+    time constant of about 60 (H2), so that case is also run to T = 1000 to see how far
+    from steady state it still was at T = 200."""
+    common = {"seed": SEED, "series_every": 1, "track": "all"}
+    no_synergy = {**common, "s_x": 0, "s_y": 0}
+    return [
+        ("reference", common),
+        ("no_synergy", no_synergy),
+        ("no_competition", {**common, "c_x": 0, "c_y": 0}),
+        ("no_synergy_T1000", {**no_synergy, "t_end": 1000}),
+    ]
+
+
+# Halved from 0.4. The additive x_1 crosses zero near t = 0.02, so only the steps below
+# that resolve the crossing; the last three are there to show it converge.
+P2_3_STEPS = (0.4, 0.2, 0.1, 0.05, 0.025, 0.0125, 0.00625, 0.003125, 0.0015625, 0.00078125)
+
+
+def p2_3() -> list[Run]:
+    """Positivity, with the simple configuration of H3: n = m = 2, no synergy, c = c' = 1,
+    x(0) = y(0) = (0.1, 5). Multiplicative and additive competition, each with dt halved from
+    0.4 down to 0.00078125, sampled every step. A negative that disappears as dt shrinks comes
+    from the method; one whose crossing time converges comes from the model. T = 4 is a whole
+    number of steps for every dt."""
+    config = {"seed": SEED, "n": 2, "m": 2, "s_x": 0, "s_y": 0, "c_x": 1, "c_y": 1}
+    config |= {"x0": "0.1,5", "y0": "0.1,5", "t_end": 4, "track": "all"}
+    runs: list[Run] = []
+    for competition in ("multiplicative", "additive"):
+        for dt in P2_3_STEPS:
+            flags = {**config, "competition": competition, "dt": dt, "series_every": dt}
+            runs.append((f"{competition}_dt{dt}", flags))
+    return runs
+
+
 MATRIX_SEEDS = (1, 2, 3)  # independent contact matrices for the same agents (ADR-0004)
 
 
@@ -99,6 +135,8 @@ def p2_5_cost() -> list[Run]:
 # Experiment name -> (executable, runs).
 EXPERIMENTS: dict[str, tuple[str, list[Run]]] = {
     "P2.1": ("agents", p2_1()),
+    "P2.2": ("agents", p2_2()),
+    "P2.3": ("agents", p2_3()),
     "P2.4": ("agents", p2_4()),
     "P2.5": ("agents", p2_5()),
     "P2.5-cost": ("agents", p2_5_cost()),
